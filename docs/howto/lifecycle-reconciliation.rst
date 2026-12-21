@@ -39,11 +39,16 @@ It does not prove that the Exchange rejected the action.
 
 Its ``phase`` attribute narrows the outcome without changing the exception type.
 ``TransportPhase.CONNECT`` means no connection was made and the request was never
-written. ``TransportPhase.REJECTED`` means the venue answered with an HTTP 4xx
-status and did not process the request. ``TransportPhase.INDETERMINATE`` means
-the request may have been processed. ``status`` and ``body`` hold the HTTP status
-and the response body bytes when a response arrived. The original failure stays
-in ``__context__``.
+written; it is reported only when the client created its own HTTP session,
+because retrying middleware on a caller-supplied session could have written an
+earlier attempt. ``TransportPhase.REJECTED`` means the venue or something in
+front of it answered with an HTTP 4xx status; that the request was not
+processed is an inference from the status, not a guarantee.
+``TransportPhase.INDETERMINATE`` means the request may have been processed.
+``status`` and ``body`` hold the HTTP status and at most 64 KiB of the response
+body already received when a response arrived. The original failure stays in
+``__context__``. Timeouts reach Info callers as the native ``TimeoutError``
+without a phase; only ``IndeterminateActionError`` maps a timeout to a phase.
 
 Reconcile before replacement
 ----------------------------
@@ -75,8 +80,13 @@ To record an attempt before it is signed, split the write in two.
 prices; they return a ``PreparedAction`` without signing or sending it.
 ``send_prepared(prepared, nonce=..., expires_after=...)`` then signs the action
 with your nonce and makes exactly one HTTP request, with no metadata read and no
-rounding. Later clock-based nonces from the same client stay above the nonce you
-passed.
+rounding. The nonce must be a millisecond value inside the venue window
+(now minus 2 days to now plus 1 day), and the sending client must be on the
+network and vault or sub-account the action was prepared for; otherwise
+``ValueError`` is raised before signing. Use ``exchange.next_nonce()`` to take a
+nonce from the client's own sequence; after a successful signing, the client's
+later nonces stay above the one you passed. Resending a prepared action with the
+same nonce is a safe retry; with a new nonce it is a new action.
 
 Cancellation itself can also become indeterminate. Use a ``Cloid`` where
 possible, verify final order state, and do not infer cancellation merely from a
@@ -85,9 +95,13 @@ local exception.
 Recording requests
 ------------------
 
-Set ``wire_hook`` on ``AsyncHyperliquid`` or ``InfoClient`` to a callable to
-receive a ``WireRequest`` with each serialized request body and a
-``WireResponse`` with each status and raw response body, for example to record
-test cassettes. It is ``None`` by default and costs nothing while unset. Signed
-request bodies contain signatures, never the private key; store recordings as
-carefully as any other signed request.
+Set ``wire_hook`` on ``AsyncHyperliquid`` or ``InfoClient`` to a plain
+function to receive a ``WireRequest`` with each serialized request body and a
+``WireResponse`` with each status and response body, for example to record test
+cassettes. It is ``None`` by default and costs nothing while unset. A hook never
+changes the outcome or timing of a failure: for a non-2xx status it receives the
+same at most 64 KiB already buffered that ``HttpError.body`` carries. An
+``Exception`` raised by the hook is logged and dropped, a ``BaseException`` such
+as ``CancelledError`` propagates, and async functions are rejected with
+``TypeError``. Signed request bodies contain signatures, never the private key;
+store recordings as carefully as any other signed request.

@@ -222,12 +222,17 @@ class AsyncHyperliquid:
     def wire_hook(self) -> WireHook | None:
         """Callback that receives every request and response on this client.
 
-        Off (``None``) by default. When set, it is called with a
-        ``WireRequest`` holding the serialized body just before each Info or
+        Off (``None``) by default. When set, it is called synchronously with
+        a ``WireRequest`` holding the serialized body just before each Info or
         Exchange request is handed to aiohttp, and with a ``WireResponse``
-        holding the status and complete raw body once a response arrives.
-        Request bodies of signed actions contain the signature, never the
-        signing key. Exceptions raised by the hook are logged and dropped.
+        once a response arrives. For a 2xx reply the response body is the
+        complete raw body, read after decoding; for any other status it is the
+        same at most 64 KiB already buffered that ``HttpError.body`` carries,
+        so a hook never changes the outcome or timing of a failure. Request
+        bodies of signed actions contain the signature, never the signing key.
+        An ``Exception`` raised by the hook is logged and dropped; a
+        ``BaseException`` such as ``CancelledError`` propagates as is. Async
+        functions are not supported and are rejected with ``TypeError``.
         Intended for recording test cassettes.
         """
         return self._transport.wire_hook
@@ -277,7 +282,13 @@ class AsyncHyperliquid:
                     commands[index], mid, is_outcome=markets[index].coin.startswith("#")
                 )
 
-        return _order_action(_encode_orders(normalized, markets), grouping, builder)
+        return _order_action(
+            _encode_orders(normalized, markets),
+            grouping,
+            builder,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
+        )
 
     async def prepare_cancels(
         self, orders: Sequence[CancelOrder], *, fast: bool = False
@@ -295,7 +306,12 @@ class AsyncHyperliquid:
             EncodedCancel(a=market.asset, o=order.oid)
             for order, market in zip(commands, markets, strict=True)
         )
-        return _cancel_action(cancels, fast=fast)
+        return _cancel_action(
+            cancels,
+            fast=fast,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
+        )
 
     async def prepare_cancels_by_cloid(
         self, orders: Sequence[CancelByCloid], *, fast: bool = False
@@ -313,7 +329,12 @@ class AsyncHyperliquid:
             EncodedCancelByCloid(asset=market.asset, cloid=str(order.cloid))
             for order, market in zip(commands, markets, strict=True)
         )
-        return _cancel_by_cloid_action(cancels, fast=fast)
+        return _cancel_by_cloid_action(
+            cancels,
+            fast=fast,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
+        )
 
     async def prepare_update_leverage(
         self, coin: str, leverage: int, *, is_cross: bool = True
@@ -324,7 +345,13 @@ class AsyncHyperliquid:
         if leverage <= 0:
             raise ValueError("leverage must be greater than zero")
         asset = await self._info.asset_id(coin)
-        return _update_leverage_action(asset, leverage, is_cross=is_cross)
+        return _update_leverage_action(
+            asset,
+            leverage,
+            is_cross=is_cross,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
+        )
 
     async def send_prepared[R: ActionResponse](
         self,

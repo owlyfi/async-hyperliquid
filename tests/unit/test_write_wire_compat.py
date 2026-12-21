@@ -8,7 +8,12 @@ import json
 from pathlib import Path
 from typing import cast
 
-from aiohttp import ClientConnectorError
+from aiohttp import (
+    ClientConnectorDNSError,
+    ClientConnectorError,
+    ClientConnectorSSLError,
+    ConnectionTimeoutError,
+)
 import pytest
 
 from async_hyperliquid.errors import (
@@ -150,3 +155,128 @@ async def test_failures_before_signing_still_raise_bare() -> None:
 
     assert type(exc) is ValueError
     assert requests["exchange"] == []
+
+
+@pytest.mark.parametrize(
+    ("name", "context_type"),
+    [
+        ("dns_failure/place_orders", ClientConnectorDNSError),
+        ("tls_failure/cancel_orders", ClientConnectorSSLError),
+    ],
+)
+async def test_dns_and_tls_failures_report_the_connect_phase(
+    name: str, context_type: type[Exception]
+) -> None:
+    """DNS and TLS failures happen before any byte is written."""
+    exc, _ = await run_failure(name)
+
+    assert isinstance(exc, IndeterminateActionError)
+    assert exc.phase is TransportPhase.CONNECT
+    http = exc.__context__
+    assert isinstance(http, HttpError)
+    assert http.phase is TransportPhase.CONNECT
+    assert isinstance(http.__context__, context_type)
+
+
+async def test_connect_timeout_reports_the_connect_phase() -> None:
+    """aiohttp's connect timeout stays a bare TimeoutError under the wrapper."""
+    exc, requests = await run_failure("connect_timeout/place_orders")
+
+    assert isinstance(exc, IndeterminateActionError)
+    assert exc.phase is TransportPhase.CONNECT
+    assert isinstance(exc.__context__, ConnectionTimeoutError)
+    assert requests["exchange"] == []
+
+
+@pytest.mark.parametrize("name", ["status_429/place_orders", "status_429/withdraw"])
+async def test_429_is_rejected_with_status_and_body(name: str) -> None:
+    """A 429 carries status and body and is marked rejected."""
+    exc, _ = await run_failure(name)
+
+    assert isinstance(exc, IndeterminateActionError)
+    assert (exc.phase, exc.status, exc.body) == (
+        TransportPhase.REJECTED,
+        429,
+        b"rate limited",
+    )
+
+
+async def test_3xx_is_indeterminate_and_not_followed() -> None:
+    """A redirect is reported, not followed, and stays indeterminate."""
+    exc, requests = await run_failure("status_302/cancel_orders")
+
+    assert isinstance(exc, IndeterminateActionError)
+    assert (exc.phase, exc.status) == (TransportPhase.INDETERMINATE, 302)
+    assert len(cast(list[JsonValue], requests["exchange"])) == 1
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "wrong_structure/place_orders",
+        "wrong_structure/schedule_cancel",
+        "wrong_structure/place_twap",
+    ],
+)
+async def test_wrong_structure_is_an_indeterminate_protocol_error(name: str) -> None:
+    """Valid JSON of the wrong shape stays ProtocolError under the wrapper."""
+    exc, _ = await run_failure(name)
+
+    assert isinstance(exc, IndeterminateActionError)
+    assert exc.phase is TransportPhase.INDETERMINATE
+    assert (exc.status, exc.body) == (None, None)
+    assert type(exc.__context__) is ProtocolError
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "info_status_500_before_signing/place_orders",
+        "info_status_500_before_signing/close_all_positions",
+    ],
+)
+async def test_info_http_error_before_signing_is_raised_bare(name: str) -> None:
+    """An Info failure before signing is a bare HttpError, now with details."""
+    exc, requests = await run_failure(name)
+
+    assert type(exc) is HttpError
+    assert (exc.status, exc.phase, exc.body) == (
+        500,
+        TransportPhase.INDETERMINATE,
+        b"info unavailable",
+    )
+    assert requests["exchange"] == []
+
+
+# Methods added after v1.3.0 have no v1.3.0 baseline.
+NEW_IN_1_4 = {
+    "prepare_orders",
+    "prepare_cancels",
+    "prepare_cancels_by_cloid",
+    "prepare_update_leverage",
+    "send_prepared",
+}
+
+
+def test_baseline_covers_every_public_write_method() -> None:
+    """Each public write coroutine of both clients has a baseline scenario."""
+    from inspect import getmembers, iscoroutinefunction
+
+    from async_hyperliquid import AsyncHyperliquid
+    from async_hyperliquid.exchange import ExchangeClient
+
+    def public(owner: type[object]) -> set[str]:
+        return {
+            name
+            for name, _ in getmembers(owner, iscoroutinefunction)
+            if not name.startswith("_") and name not in {"open", "close"}
+        } - NEW_IN_1_4
+
+    root = {name.split("/")[0] for name in SCENARIOS if "." not in name.split("/")[0]}
+    exchange = {
+        name.split("/")[0].removeprefix("exchange.")
+        for name in SCENARIOS
+        if name.startswith("exchange.")
+    }
+    assert public(AsyncHyperliquid) <= root
+    assert public(ExchangeClient) <= exchange

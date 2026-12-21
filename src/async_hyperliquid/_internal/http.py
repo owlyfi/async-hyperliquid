@@ -1,3 +1,4 @@
+import inspect
 from json import JSONDecodeError
 import logging
 import math
@@ -61,11 +62,13 @@ def _status_phase(status: int) -> TransportPhase:
     )
 
 
-def _client_error_phase(error: ClientError) -> TransportPhase:
+def _client_error_phase(error: ClientError, *, owns_session: bool) -> TransportPhase:
     # ClientConnectorError covers refused, DNS, TLS and proxy connects: no
     # request bytes were written. A reused keep-alive connection that fails
-    # raises other ClientError types, which stay indeterminate.
-    if isinstance(error, ClientConnectorError | InvalidURL):
+    # raises other ClientError types, which stay indeterminate. A borrowed
+    # session may carry retrying middleware whose first attempt was written,
+    # so only a session this transport created can report CONNECT.
+    if owns_session and isinstance(error, ClientConnectorError | InvalidURL):
         return TransportPhase.CONNECT
     return TransportPhase.INDETERMINATE
 
@@ -91,10 +94,24 @@ async def _cached_body(response: ClientResponse) -> bytes | None:
 
 
 def _notify(hook: WireHook, event: WireEvent) -> None:
+    # Exception subclasses are logged and dropped; BaseException (for example
+    # CancelledError or KeyboardInterrupt) propagates unchanged.
     try:
         hook(event)
     except Exception:  # noqa: BLE001 - a recording hook must not alter outcomes
         _logger.warning("wire hook raised; event dropped", exc_info=True)
+
+
+def _validate_hook(hook: WireHook | None) -> WireHook | None:
+    if hook is None:
+        return None
+    if not callable(hook):
+        raise TypeError("wire_hook must be callable or None")
+    if inspect.iscoroutinefunction(hook) or inspect.iscoroutinefunction(
+        getattr(hook, "__call__", None)
+    ):
+        raise TypeError("wire_hook must be a plain function, not an async function")
+    return hook
 
 
 class _HttpTransport:
@@ -111,7 +128,19 @@ class _HttpTransport:
         self._timeout = resolved_timeout
         self._owns_session = session is None
         self._state: _State = "new"
-        self.wire_hook: WireHook | None = None
+        self._wire_hook: WireHook | None = None
+
+    @property
+    def owns_session(self) -> bool:
+        return self._owns_session
+
+    @property
+    def wire_hook(self) -> WireHook | None:
+        return self._wire_hook
+
+    @wire_hook.setter
+    def wire_hook(self, hook: WireHook | None) -> None:
+        self._wire_hook = _validate_hook(hook)
 
     async def open(self) -> None:
         if self._state == "closed":
@@ -154,7 +183,7 @@ class _HttpTransport:
         if session is None or session.closed:
             raise RuntimeError("transport session is closed")
 
-        hook = self.wire_hook
+        hook = self._wire_hook
         if hook is not None:
             serialized: str | bytes = session.json_serialize(payload)
             if isinstance(serialized, str):
@@ -172,28 +201,36 @@ class _HttpTransport:
                         response.status,
                         (monotonic() - started) * 1_000,
                     )
-                raw: bytes | None = None
-                if hook is not None:
-                    raw = await response.read()
-                    _notify(hook, WireResponse(url, response.status, raw))
                 if not 200 <= response.status < 300:
+                    # Identical with or without a hook: only already-buffered
+                    # bytes, never an await on the body.
+                    body = _buffered_body(response)
+                    if hook is not None:
+                        _notify(hook, WireResponse(url, response.status, body or b""))
                     raise HttpError(
-                        response.status,
-                        phase=_status_phase(response.status),
-                        body=_buffered_body(response) if raw is None else raw or None,
+                        response.status, phase=_status_phase(response.status), body=body
                     )
 
                 try:
                     decoded: object = await response.json(content_type=None)
                 except (JSONDecodeError, UnicodeDecodeError):
+                    raw = await _cached_body(response)
+                    if hook is not None:
+                        _notify(hook, WireResponse(url, response.status, raw or b""))
                     raise ProtocolError(
                         "response is not valid JSON",
                         status=response.status,
-                        body=await _cached_body(response),
+                        body=None if raw is None else raw[:_MAX_ERROR_BODY] or None,
                     ) from None
+                if hook is not None:
+                    # json() has read and cached the whole body; no I/O here.
+                    raw = await _cached_body(response)
+                    _notify(hook, WireResponse(url, response.status, raw or b""))
         except TimeoutError:
             raise
         except ClientError as error:
-            raise HttpError(phase=_client_error_phase(error)) from None
+            raise HttpError(
+                phase=_client_error_phase(error, owns_session=self._owns_session)
+            ) from None
 
         return cast(JsonValue, decoded)

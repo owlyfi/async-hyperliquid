@@ -15,30 +15,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   round, and may read metadata or mid prices, returning a `PreparedAction`
   without signing. `send_prepared(prepared, nonce=..., expires_after=...)` (on
   `AsyncHyperliquid` and `ExchangeClient`) signs with the caller's nonce and
-  makes exactly one HTTP request, with no metadata read and no rounding. Later
-  clock-based nonces from the same client stay above a passed nonce.
+  makes exactly one HTTP request, with no metadata read and no rounding.
+  Before signing it rejects with `ValueError` a nonce outside `[0, 2**64)` or
+  outside the venue window (now - 2 days, now + 1 day, in milliseconds), and a
+  `PreparedAction` prepared on another network or vault/sub-account. Once
+  signing succeeded, the client's later nonces stay above the passed nonce.
+- Add `ExchangeClient.next_nonce()`, which returns and reserves the next nonce
+  of the client's own clock sequence.
 - Add `TransportPhase` and `phase`, `status`, and `body` attributes so a caller
-  can tell a request that was never written (`CONNECT`) from a venue rejection
-  (`REJECTED`, HTTP 4xx) and an indeterminate outcome (`INDETERMINATE`).
-  `HttpError` and `IndeterminateActionError` carry all three; `ProtocolError`
-  carries `status` and the raw `body` when a 2xx reply is not valid JSON. Error
-  bodies are attached only from data already received, so no failure waits
-  longer than before; bodies never appear in messages.
+  can tell a request that was never written (`CONNECT`) from an HTTP 4xx answer
+  (`REJECTED`) and an indeterminate outcome (`INDETERMINATE`). `CONNECT` is
+  reported only when the client created its own HTTP session; `REJECTED` is an
+  inference from the status, not a venue guarantee. `HttpError` and
+  `IndeterminateActionError` carry all three; `ProtocolError` carries `status`
+  and `body` when a 2xx reply is not valid JSON. Bodies are capped at 64 KiB,
+  taken only from data already received, and never appear in messages, so no
+  failure waits longer than before, with or without a wire hook. Timeouts
+  still reach Info callers as the native `TimeoutError` without a phase.
 - Add `async_hyperliquid.rounding` with `round_price()`, `round_size()`, and
   `RoundingMode` (`DOWN`, `UP`, `NEAREST`) on `Decimal`, following the venue
   rules: five significant figures, at most `6 - szDecimals` decimals for
-  perpetuals (`8 - szDecimals` for spot), integers always valid.
+  perpetuals (`8 - szDecimals` for spot), integers always valid. It does not
+  apply to outcome markets.
 - Add an opt-in `wire_hook` on `AsyncHyperliquid` and `InfoClient` that receives
-  each serialized request (`WireRequest`) and each raw response
-  (`WireResponse`), for recording test cassettes. It is off by default.
+  each serialized request (`WireRequest`) and each response (`WireResponse`),
+  for recording test cassettes. It is off by default, never changes the outcome
+  or timing of a failure, and rejects async functions.
 
 ### Unchanged
 
-- Existing write methods, their signatures, request bytes, results, and
-  exception types and chains are unchanged for callers that pass none of the
-  new arguments; `tests/unit/test_write_wire_compat.py` checks them against a
-  baseline captured from 1.3.0. Order methods keep their float rounding to
-  nearest.
+- For callers that pass none of the new arguments, every public write method
+  of `AsyncHyperliquid` (25) and `ExchangeClient` (28) sends the same request
+  bytes and returns the same results as 1.3.0, and refused connect, DNS and TLS
+  failure, connect and read timeouts, dropped connections, HTTP 302, 422, 429
+  and 500, invalid JSON, wrongly structured JSON and Info failures before
+  signing raise the same exception types, messages, `args` and
+  `__cause__`/`__context__` chains. `tests/unit/test_write_wire_compat.py`
+  checks 74 success and 24 failure scenarios against a baseline captured from
+  the 1.3.0 source. Order methods keep their float rounding to nearest.
 
 ## [1.3.0] - 2026-11-09
 

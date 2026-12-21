@@ -1164,6 +1164,13 @@ async def test_prepared_send_matches_the_existing_write_byte_for_byte(
     assert new_result == old_result
 
 
+@pytest.fixture
+def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin the exchange clock to NONCE milliseconds."""
+    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
+
+
+@pytest.mark.usefixtures("fixed_clock")
 async def test_passed_nonce_is_the_one_signed_and_sent() -> None:
     """send_prepared signs and sends the caller's nonce, not the clock."""
     transport = RecordingTransport(load_exchange_response("order_resting"))
@@ -1184,10 +1191,19 @@ async def test_passed_nonce_is_the_one_signed_and_sent() -> None:
     )
     assert envelope["signature"] == expected
     # Later clock-based nonces from the same client stay above it.
-    assert client.exchange._last_nonce == PREPARED_NONCE
-    assert client.exchange._next_nonce() > PREPARED_NONCE
+    assert client.exchange.next_nonce() == PREPARED_NONCE + 1
+    assert client.exchange.next_nonce() == PREPARED_NONCE + 2
 
 
+@pytest.mark.usefixtures("fixed_clock")
+def test_next_nonce_follows_the_client_clock_and_never_repeats() -> None:
+    """next_nonce is the clock, then strictly increasing within a millisecond."""
+    client = build_exchange(RecordingTransport(DEFAULT_RESPONSE))
+
+    assert [client.next_nonce() for _ in range(3)] == [NONCE, NONCE + 1, NONCE + 2]
+
+
+@pytest.mark.usefixtures("fixed_clock")
 async def test_send_prepared_with_cold_metadata_makes_one_request_and_no_rounding(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1221,7 +1237,9 @@ async def test_send_prepared_with_cold_metadata_makes_one_request_and_no_roundin
         ],
         "grouping": "na",
     }
-    prepared = PreparedAction[PlaceOrderResponse](deepcopy(action), "order")
+    prepared = PreparedAction[PlaceOrderResponse](
+        deepcopy(action), "order", Network.MAINNET, None
+    )
     assert client.info._metadata is None
 
     response = await client.send_prepared(prepared, nonce=PREPARED_NONCE)
@@ -1234,22 +1252,110 @@ async def test_send_prepared_with_cold_metadata_makes_one_request_and_no_roundin
     assert client.info._metadata is None
 
 
+DAY_MS = 86_400_000
+
+
+@pytest.mark.usefixtures("fixed_clock")
 @pytest.mark.parametrize(
-    ("nonce", "error"), [(-1, ValueError), (True, TypeError), (1.5, TypeError)]
+    ("nonce", "error"),
+    [
+        (-1, ValueError),
+        (1 << 64, ValueError),
+        (NONCE - 2 * DAY_MS, ValueError),
+        (NONCE + DAY_MS, ValueError),
+        (NONCE * 1_000, ValueError),  # microseconds by mistake
+        (NONCE // 1_000, ValueError),  # seconds by mistake
+        (True, TypeError),
+        (float(NONCE), TypeError),
+    ],
 )
-async def test_send_prepared_rejects_invalid_nonces_before_sending(
-    nonce: int, error: type[Exception]
+async def test_send_prepared_rejects_invalid_nonces_before_signing(
+    monkeypatch: pytest.MonkeyPatch, nonce: int, error: type[Exception]
 ) -> None:
-    """An invalid nonce fails before signing, without a request."""
+    """An invalid nonce fails before signing, sends nothing, moves no state."""
     transport = RecordingTransport(DEFAULT_RESPONSE)
     client = build_client(transport)
     prepared = await client.prepare_update_leverage("BTC", 3)
 
+    def no_signing(*args: object, **kwargs: object) -> None:
+        raise AssertionError("must not sign")
+
+    monkeypatch.setattr(exchange_module, "sign_exchange_action", no_signing)
     with pytest.raises(error):
         await client.send_prepared(prepared, nonce=nonce)
 
     assert transport.requests == []
     assert client.exchange._last_nonce == 0
+    assert client.exchange.next_nonce() == NONCE
+
+
+@pytest.mark.usefixtures("fixed_clock")
+@pytest.mark.parametrize("nonce", [NONCE - 2 * DAY_MS + 1, NONCE + DAY_MS - 1, NONCE])
+async def test_send_prepared_accepts_the_window_edges(nonce: int) -> None:
+    """Nonces just inside (now - 2 days, now + 1 day) are sent."""
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    client = build_client(transport)
+
+    await client.send_prepared(
+        await client.prepare_update_leverage("BTC", 3), nonce=nonce
+    )
+
+    assert transport.requests[0][1]["nonce"] == nonce
+
+
+@pytest.mark.usefixtures("fixed_clock")
+async def test_a_failed_signing_does_not_advance_the_nonce(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The client's nonce sequence moves only after signing succeeded."""
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    client = build_client(transport)
+    prepared = await client.prepare_update_leverage("BTC", 3)
+
+    def failing_sign(*args: object, **kwargs: object) -> None:
+        raise OverflowError("signing failed")
+
+    monkeypatch.setattr(exchange_module, "sign_exchange_action", failing_sign)
+    with pytest.raises(OverflowError):
+        await client.send_prepared(prepared, nonce=NONCE + DAY_MS - 1)
+
+    assert transport.requests == []
+    assert client.exchange.next_nonce() == NONCE
+
+
+@pytest.mark.usefixtures("fixed_clock")
+@pytest.mark.parametrize(
+    ("network", "vault_address", "message"),
+    [(Network.TESTNET, None, "network"), (Network.MAINNET, VAULT_ADDRESS, "vault")],
+)
+async def test_send_prepared_refuses_a_client_it_was_not_prepared_for(
+    network: Network, vault_address: str | None, message: str
+) -> None:
+    """A prepared action only goes out on its own network and account."""
+    preparer = build_client(RecordingTransport(DEFAULT_RESPONSE))
+    prepared = await preparer.prepare_update_leverage("BTC", 3)
+    assert (prepared.network, prepared.vault_address) == (Network.MAINNET, None)
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    sender = build_client(transport, network=network, vault_address=vault_address)
+
+    with pytest.raises(ValueError, match=message):
+        await sender.send_prepared(prepared, nonce=NONCE)
+
+    assert transport.requests == []
+    assert sender.exchange.next_nonce() == NONCE
+
+
+@pytest.mark.usefixtures("fixed_clock")
+async def test_vault_prepared_action_records_and_sends_its_vault() -> None:
+    """A vault client's prepared action carries and signs for that vault."""
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    client = build_client(transport, vault_address=VAULT_ADDRESS)
+    prepared = await client.prepare_update_leverage("BTC", 3)
+
+    await client.send_prepared(prepared, nonce=NONCE)
+
+    assert prepared.vault_address == VAULT_ADDRESS
+    assert transport.requests[0][1]["vaultAddress"] == VAULT_ADDRESS
 
 
 async def test_prepare_methods_validate_before_any_lookup() -> None:
@@ -1267,6 +1373,7 @@ async def test_prepare_methods_validate_before_any_lookup() -> None:
     assert cast(StubInfo, client._info).market_info_calls == 0
 
 
+@pytest.mark.usefixtures("fixed_clock")
 async def test_send_prepared_failure_after_signing_carries_the_passed_nonce() -> None:
     """Post-signing failures are wrapped as before, with the caller's nonce."""
     from async_hyperliquid.errors import (
@@ -1290,3 +1397,5 @@ async def test_send_prepared_failure_after_signing_carries_the_passed_nonce() ->
     assert (caught.value.status, caught.value.body) == (429, b"rate limited")
     assert caught.value.__context__ is rejection
     assert caught.value.__cause__ is None
+    # The nonce was signed, so the client's own sequence moved past it.
+    assert client.exchange.next_nonce() == PREPARED_NONCE + 1

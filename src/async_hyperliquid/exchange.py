@@ -120,18 +120,34 @@ class PreparedAction[R: ActionResponse]:
 
     Produced by the ``AsyncHyperliquid.prepare_*`` methods, which resolve
     assets, round prices and sizes, and read metadata or mid prices as needed.
-    ``ExchangeClient.send_prepared`` then signs ``action`` unchanged and makes
-    exactly one HTTP request. ``action`` is the JSON object that is signed
-    and sent; treat it as read-only. ``response_type`` is the acknowledgement
-    type the Exchange answers with.
+    ``send_prepared`` then signs ``action`` unchanged and makes exactly one
+    HTTP request.
+
+    ``action`` is the JSON object that is signed and sent; treat it as
+    read-only. ``response_type`` is the acknowledgement type the Exchange
+    answers with. ``network`` and ``vault_address`` record the client that
+    prepared it: asset IDs are only valid on that network, and the order is
+    meant for that account, so ``send_prepared`` refuses a client whose
+    network or vault/sub-account address differs.
+
+    Resending the same prepared action with the same nonce is a safe retry:
+    the signed bytes are identical and the venue rejects a duplicate nonce.
+    Resending it with a new nonce is a new action, for example a second order.
     """
 
     action: ExchangeAction
     response_type: ResponseType
+    network: Network
+    vault_address: str | None
 
 
 def _order_action(
-    orders: Sequence[EncodedOrder], grouping: OrderGrouping, builder: Builder | None
+    orders: Sequence[EncodedOrder],
+    grouping: OrderGrouping,
+    builder: Builder | None,
+    *,
+    network: Network,
+    vault_address: str | None,
 ) -> PreparedAction[PlaceOrderResponse]:
     encoded = list(orders)
     if not encoded:
@@ -145,11 +161,15 @@ def _order_action(
         action["builder"] = EncodedBuilder(
             b=builder.address.lower(), f=builder.fee_tenths_bps
         )
-    return PreparedAction(action, "order")
+    return PreparedAction(action, "order", network, vault_address)
 
 
 def _cancel_action(
-    cancels: Sequence[EncodedCancel], *, fast: bool
+    cancels: Sequence[EncodedCancel],
+    *,
+    fast: bool,
+    network: Network,
+    vault_address: str | None,
 ) -> PreparedAction[CancelOrderResponse]:
     encoded = list(cancels)
     if not encoded:
@@ -158,11 +178,15 @@ def _cancel_action(
     if fast:
         # Hyperliquid rejects actions hashed with f=false, so only send f=true.
         action["f"] = True
-    return PreparedAction(action, "cancel")
+    return PreparedAction(action, "cancel", network, vault_address)
 
 
 def _cancel_by_cloid_action(
-    cancels: Sequence[EncodedCancelByCloid], *, fast: bool
+    cancels: Sequence[EncodedCancelByCloid],
+    *,
+    fast: bool,
+    network: Network,
+    vault_address: str | None,
 ) -> PreparedAction[CancelOrderResponse]:
     encoded = list(cancels)
     if not encoded:
@@ -170,25 +194,51 @@ def _cancel_by_cloid_action(
     action = CancelByCloidAction(type="cancelByCloid", cancels=encoded)
     if fast:
         action["f"] = True
-    return PreparedAction(action, "cancel")
+    return PreparedAction(action, "cancel", network, vault_address)
 
 
 def _update_leverage_action(
-    asset: int, leverage: int, *, is_cross: bool
+    asset: int,
+    leverage: int,
+    *,
+    is_cross: bool,
+    network: Network,
+    vault_address: str | None,
 ) -> PreparedAction[DefaultActionResponse]:
     action = UpdateLeverageAction(
         type="updateLeverage", asset=asset, isCross=is_cross, leverage=leverage
     )
-    return PreparedAction(action, "default")
+    return PreparedAction(action, "default", network, vault_address)
 
 
-def _failure_phase(error: TimeoutError | HttpError | ProtocolError) -> TransportPhase:
+def _failure_phase(
+    error: TimeoutError | HttpError | ProtocolError, *, owns_session: bool
+) -> TransportPhase:
     if isinstance(error, HttpError):
         return error.phase or TransportPhase.INDETERMINATE
-    if isinstance(error, ConnectionTimeoutError):
-        # aiohttp's connect-phase timeout: no connection, nothing written.
+    if isinstance(error, ConnectionTimeoutError) and owns_session:
+        # aiohttp's connect-phase timeout: no connection, nothing written. A
+        # caller-supplied session may retry, so an earlier attempt could have
+        # been written; that case stays indeterminate.
         return TransportPhase.CONNECT
     return TransportPhase.INDETERMINATE
+
+
+# The venue accepts nonces in (now - 2 days, now + 1 day), in milliseconds.
+_NONCE_PAST_MS = 2 * 86_400_000
+_NONCE_FUTURE_MS = 86_400_000
+
+
+def _validate_nonce(nonce: int) -> None:
+    if type(nonce) is not int:
+        raise TypeError("nonce must be an int")
+    if not 0 <= nonce < 1 << 64:
+        raise ValueError("nonce must be in [0, 2**64)")
+    now_ms = time_ns() // 1_000_000
+    if not now_ms - _NONCE_PAST_MS < nonce < now_ms + _NONCE_FUTURE_MS:
+        raise ValueError(
+            "nonce must be a millisecond timestamp within (now - 2 days, now + 1 day)"
+        )
 
 
 class ExchangeClient:
@@ -246,6 +296,16 @@ class ExchangeClient:
     @property
     def execution_address(self) -> str:
         return self._vault_address or self._account_address
+
+    def next_nonce(self) -> int:
+        """Return the next nonce from this client's own clock sequence.
+
+        The value is the current time in milliseconds, or one more than the
+        last nonce this client used, whichever is larger, and it is reserved:
+        the client will not hand it out again. Use it to choose a nonce for
+        ``send_prepared`` that cannot collide with this client's own writes.
+        """
+        return self._next_nonce()
 
     def _next_nonce(self) -> int:
         self._last_nonce = max(time_ns() // 1_000_000, self._last_nonce + 1)
@@ -339,7 +399,9 @@ class ExchangeClient:
             raise IndeterminateActionError(
                 str(action_type),
                 nonce,
-                phase=_failure_phase(error),
+                phase=_failure_phase(
+                    error, owns_session=getattr(self._transport, "owns_session", False)
+                ),
                 status=None if isinstance(error, TimeoutError) else error.status,
                 body=None if isinstance(error, TimeoutError) else error.body,
             ) from None
@@ -435,16 +497,27 @@ class ExchangeClient:
         """Sign ``prepared`` with ``nonce`` and send it in one HTTP request.
 
         No metadata is read and nothing is rounded: the action is signed and
-        posted exactly as prepared. ``nonce`` is used as given; later
-        clock-based nonces from this client stay above it. Failures after
-        signing raise ``IndeterminateActionError`` like every other signed
-        action; see its ``phase`` for whether the request was written.
+        posted exactly as prepared. Before signing, ``nonce`` must be an int in
+        ``[0, 2**64)`` inside the venue window ``(now - 2 days, now + 1 day)``
+        in milliseconds, and ``prepared`` must come from a client on the same
+        network and vault/sub-account address; otherwise ``ValueError`` (or
+        ``TypeError`` for a non-int nonce) is raised and nothing is sent. Once
+        signing succeeds, later ``next_nonce()`` values from this client stay
+        above ``nonce``. Failures after signing raise
+        ``IndeterminateActionError`` like every other signed action; see its
+        ``phase`` for whether the request was written. Resending with the
+        same nonce is a safe retry; with a new nonce it is a new action.
         """
-        if type(nonce) is not int:
-            raise TypeError("nonce must be an int")
-        if nonce < 0:
-            raise ValueError("nonce must not be negative")
-        self._last_nonce = max(self._last_nonce, nonce)
+        _validate_nonce(nonce)
+        if prepared.network is not self._network:
+            raise ValueError(
+                "prepared action belongs to network "
+                f"{prepared.network.value}, not {self._network.value}"
+            )
+        if prepared.vault_address != self._vault_address:
+            raise ValueError(
+                "prepared action belongs to a different vault or sub-account"
+            )
         action = prepared.action
         action_type = cast(str, cast(JsonObject, action)["type"])
         vault_address = (
@@ -458,6 +531,7 @@ class ExchangeClient:
             self._network.signature_source,
             expires_after,
         )
+        self._last_nonce = max(self._last_nonce, nonce)
         response = await self._post_envelope(
             action,
             signature,

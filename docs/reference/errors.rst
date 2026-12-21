@@ -13,5 +13,6 @@ rejections. See :doc:`../howto/lifecycle-reconciliation`.
 ``HttpError``, ``ProtocolError``, and ``IndeterminateActionError`` also carry
 ``status`` and ``body`` when a response arrived, and ``HttpError`` and
 ``IndeterminateActionError`` carry a ``TransportPhase`` that tells a request
-that was never written apart from a venue rejection and an indeterminate
-outcome.
+that was never written apart from an HTTP 4xx answer and an indeterminate
+outcome. ``CONNECT`` is reported only for a client-owned session, and
+``REJECTED`` is an inference from the status, not a venue guarantee.

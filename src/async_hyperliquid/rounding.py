@@ -12,6 +12,10 @@ Format it for the wire with ``format(value, "f")``.
 
 They do not change what ``place_orders`` and the other order methods do; those
 keep their own float rounding to nearest.
+
+They do not apply to outcome markets (``#`` coins), whose prices use a fixed
+five-decimal grid in ``[0.00001, 0.99999]``; ``round_price`` would give, for
+example, ``0.000012`` where an outcome order is encoded as ``0.00001``.
 """
 
 from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
@@ -88,7 +92,9 @@ def round_price(
     is_spot: bool = False,
     mode: RoundingMode = RoundingMode.NEAREST,
 ) -> Decimal:
-    """Round a positive price to the nearest valid tick in direction ``mode``.
+    """Round a positive perpetual or spot price to a valid tick in ``mode``.
+
+    Not for outcome markets; see the module documentation.
 
     Integers are always valid and returned unchanged. Otherwise the tick is
     the coarser of five significant figures and ``6 - sz_decimals`` decimals

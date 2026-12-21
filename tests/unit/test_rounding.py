@@ -241,3 +241,18 @@ def test_both_reject_a_price_below_precision() -> None:
         _normalize_price(0.0000001, max_decimals=6, is_outcome=False)
     with pytest.raises(ValueError, match="below market precision"):
         round_price(Decimal("0.0000001"), sz_decimals=0)
+
+
+def test_round_price_does_not_apply_to_outcome_markets() -> None:
+    """Outcome prices use a fixed 5-decimal grid that round_price ignores.
+
+    This is the documented limitation: for 0.0000123 the perpetual rule keeps
+    five significant figures (0.000012), while an outcome order is encoded
+    on the outcome grid (0.00001).
+    """
+    perp = round_price(Decimal("0.0000123"), sz_decimals=0)
+    outcome = _normalize_price(0.0000123, max_decimals=6, is_outcome=True)
+
+    assert perp == Decimal("0.000012")
+    assert Decimal(repr(outcome)) == Decimal("0.00001")
+    assert perp != Decimal(repr(outcome))

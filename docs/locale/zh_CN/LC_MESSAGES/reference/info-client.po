@@ -93,7 +93,7 @@ msgstr ""
 
 #: 6f7fd7cd87c240e28ae3dff9b20f3d5b async_hyperliquid.InfoClient.wire_hook:1 of
 msgid "Callback that receives every request and response on the transport."
-msgstr ""
+msgstr "接收该传输层上每个请求和响应的回调。"
 
 #: async_hyperliquid.InfoClient.wire_hook:3 e94a1286080c4989a6776263e0ec7c27 of
 msgid ""
@@ -101,4 +101,5 @@ msgid ""
 "``InfoClient`` obtained from ``AsyncHyperliquid.info`` shares that "
 "client's transport, so setting it here sets it for both."
 msgstr ""
-
+"默认关闭（``None``）；参见 ``AsyncHyperliquid.wire_hook``。通过 "
+"``AsyncHyperliquid.info`` 得到的 ``InfoClient`` 与该客户端共享传输层，因此在这里设置会同时作用于两者。"

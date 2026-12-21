@@ -5,12 +5,21 @@ class TransportPhase(StrEnum):
     """How far a failed request got, as far as the client can tell.
 
     ``CONNECT``: the request was never written; no connection was established
-    (refused, DNS or TLS failure, connect timeout, invalid URL).
-    ``REJECTED``: the venue answered with a definite refusal (an HTTP 4xx
-    status); the request was not processed.
+    (refused, DNS or TLS failure, invalid URL, and, on signed actions, a
+    connect timeout). Reported only when the client created its own HTTP
+    session: with a caller-supplied session, retrying middleware could have
+    written an earlier attempt, so the same failures are ``INDETERMINATE``.
+    ``REJECTED``: the venue or something in front of it (a load balancer or
+    CDN) answered with an HTTP 4xx status. That the request was not processed
+    is an inference from the status, not a guarantee from the venue.
     ``INDETERMINATE``: the request may have been written and processed, but no
     trusted reply arrived (read timeout, dropped connection, 5xx or 3xx status,
     unreadable or malformed reply).
+
+    A timeout is raised by the transport as the native ``TimeoutError``, which
+    carries no phase; on an Info call a connect timeout therefore surfaces as
+    ``TimeoutError``. Only ``IndeterminateActionError`` maps a timeout after
+    signing to a phase.
     """
 
     CONNECT = "connect"
@@ -26,11 +35,12 @@ class HttpError(HyperliquidError):
     """An HTTP request failure or non-success response.
 
     ``status`` is the HTTP status when a response arrived. ``phase`` tells a
-    refused connection apart from a venue rejection and an indeterminate
-    failure; it is ``None`` only when the error was constructed outside the
-    transport. ``body`` holds the response body bytes that were already
-    received when the error was raised, or ``None``; it never appears in the
-    message.
+    request that was never written apart from a 4xx answer and an
+    indeterminate failure (see ``TransportPhase``); it is ``None`` only when
+    the error was constructed outside the transport. ``body`` holds at most
+    64 KiB of the response body that was already received when the error was
+    raised, or ``None``; the client never waits for more of it, and it never
+    appears in the message.
     """
 
     def __init__(
@@ -74,12 +84,12 @@ class IndeterminateActionError(HyperliquidError):
     """A signed action may have reached the exchange without a trusted reply.
 
     Raised for every transport or protocol failure after signing; the original
-    failure stays in ``__context__``. ``phase`` refines the outcome:
-    ``TransportPhase.CONNECT`` means the request was never written,
-    ``TransportPhase.REJECTED`` means the venue refused it with an HTTP 4xx,
-    and ``TransportPhase.INDETERMINATE`` means it may have been processed.
-    ``status`` and ``body`` carry the HTTP status and response body bytes when
-    a response arrived.
+    failure stays in ``__context__``. ``phase`` refines the outcome (see
+    ``TransportPhase``): ``CONNECT`` means the request was never written,
+    ``REJECTED`` means an HTTP 4xx answer (inferred, not guaranteed, to mean
+    unprocessed), and ``INDETERMINATE`` means it may have been processed.
+    ``status`` and ``body`` carry the HTTP status and response body bytes
+    when a response arrived.
     """
 
     def __init__(
