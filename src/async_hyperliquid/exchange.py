@@ -319,19 +319,16 @@ class ExchangeClient:
         builder: Builder | None = None,
         expires_after: int | None = None,
     ) -> PlaceOrderResponse:
-        encoded = list(orders)
-        if not encoded:
-            raise ValueError("orders must not be empty")
-        action: OrderAction = {
-            "type": "order",
-            "orders": encoded,
-            "grouping": grouping.value,
-        }
-        if builder is not None:
-            action["builder"] = EncodedBuilder(
-                b=builder.address.lower(), f=builder.fee_tenths_bps
-            )
-        return await self._submit_action(action, "order", expires_after=expires_after)
+        return await self._submit_prepared(
+            _order_action(
+                orders,
+                grouping,
+                builder,
+                network=self._network,
+                vault_address=self._vault_address,
+            ),
+            expires_after=expires_after,
+        )
 
     async def _submit_cancels(
         self,
@@ -340,29 +337,27 @@ class ExchangeClient:
         fast: bool = False,
         expires_after: int | None = None,
     ) -> CancelOrderResponse:
-        encoded = list(cancels)
-        if not encoded:
-            raise ValueError("orders must not be empty")
-        action = CancelAction(type="cancel", cancels=encoded)
-        if fast:
-            # Hyperliquid rejects actions hashed with f=false, so only send f=true.
-            action["f"] = True
-        return await self._submit_action(action, "cancel", expires_after=expires_after)
+        return await self._submit_prepared(
+            _cancel_action(
+                cancels,
+                fast=fast,
+                network=self._network,
+                vault_address=self._vault_address,
+            ),
+            expires_after=expires_after,
+        )
 
-    async def _submit_cloid_cancels(
-        self,
-        cancels: Sequence[EncodedCancelByCloid],
-        *,
-        fast: bool = False,
-        expires_after: int | None = None,
-    ) -> CancelOrderResponse:
-        encoded = list(cancels)
-        if not encoded:
-            raise ValueError("orders must not be empty")
-        action = CancelByCloidAction(type="cancelByCloid", cancels=encoded)
-        if fast:
-            action["f"] = True
-        return await self._submit_action(action, "cancel", expires_after=expires_after)
+    async def _submit_prepared[R: ActionResponse](
+        self, prepared: PreparedAction[R], *, expires_after: int | None = None
+    ) -> R:
+        """Sign and send an action built for this client with a clock nonce."""
+        response = await self._sign_and_post(
+            prepared.action,
+            prepared.response_type,
+            nonce=None,
+            expires_after=expires_after,
+        )
+        return cast(R, response)
 
     async def _post_envelope(
         self,
@@ -464,6 +459,26 @@ class ExchangeClient:
         expires_after: int | None = None,
         nonce: int | None = None,
     ) -> ActionResponse:
+        return await self._sign_and_post(
+            action, expected_type, nonce=nonce, expires_after=expires_after
+        )
+
+    async def _sign_and_post(
+        self,
+        action: ExchangeAction,
+        expected_type: ResponseType,
+        *,
+        nonce: int | None,
+        expires_after: int | None,
+    ) -> ActionResponse:
+        """Sign an L1 action and post it: the one send path for every L1 write.
+
+        With ``nonce=None`` the nonce is taken from this client's clock
+        sequence here, after any metadata the caller read. Once signing
+        succeeds, ``_last_nonce`` is raised to at least ``nonce`` so later
+        clock nonces stay above a caller-chosen one; for clock nonces and the
+        existing explicit-nonce paths it is already there, so this is a no-op.
+        """
         if nonce is None:
             nonce = self._next_nonce()
         action_type = cast(str, cast(JsonObject, action)["type"])
@@ -478,6 +493,7 @@ class ExchangeClient:
             self._network.signature_source,
             expires_after,
         )
+        self._last_nonce = max(self._last_nonce, nonce)
         return await self._post_envelope(
             action,
             signature,
@@ -518,26 +534,10 @@ class ExchangeClient:
             raise ValueError(
                 "prepared action belongs to a different vault or sub-account"
             )
-        action = prepared.action
-        action_type = cast(str, cast(JsonObject, action)["type"])
-        vault_address = (
-            None if action_type in _ROOT_SCOPED_ACTIONS else self._vault_address
-        )
-        signature = sign_exchange_action(
-            self._account,
-            cast(JsonObject, action),
-            vault_address,
-            nonce,
-            self._network.signature_source,
-            expires_after,
-        )
-        self._last_nonce = max(self._last_nonce, nonce)
-        response = await self._post_envelope(
-            action,
-            signature,
-            nonce,
+        response = await self._sign_and_post(
+            prepared.action,
             prepared.response_type,
-            vault_address=vault_address,
+            nonce=nonce,
             expires_after=expires_after,
         )
         return cast(R, response)
@@ -585,19 +585,6 @@ class ExchangeClient:
             if cancel_at < 0:
                 raise ValueError("cancel_at must not be negative")
             action["time"] = cancel_at
-        return await self._submit_action(action, "default", expires_after=expires_after)
-
-    async def _update_leverage(
-        self,
-        asset: int,
-        leverage: int,
-        *,
-        is_cross: bool = True,
-        expires_after: int | None = None,
-    ) -> DefaultActionResponse:
-        action = UpdateLeverageAction(
-            type="updateLeverage", asset=asset, isCross=is_cross, leverage=leverage
-        )
         return await self._submit_action(action, "default", expires_after=expires_after)
 
     async def _update_isolated_margin(

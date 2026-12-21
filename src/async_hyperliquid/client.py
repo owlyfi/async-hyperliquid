@@ -241,21 +241,12 @@ class AsyncHyperliquid:
     def wire_hook(self, hook: WireHook | None) -> None:
         self._transport.wire_hook = hook
 
-    async def prepare_orders(
+    async def _encode_place_orders(
         self,
         orders: Sequence[PlaceOrderRequest],
-        *,
-        grouping: OrderGrouping = OrderGrouping.NA,
-        builder: Builder | None = None,
-    ) -> PreparedAction[PlaceOrderResponse]:
-        """Validate, resolve and encode orders without signing or sending.
-
-        Applies the same validation, rounding and market-order pricing as
-        ``place_orders`` and may read metadata and mid prices. Send the result
-        with ``send_prepared``.
-        """
-        from .exchange import _order_action
-
+        grouping: OrderGrouping,
+        builder: Builder | None,
+    ) -> tuple[EncodedOrder, ...]:
         commands = tuple(orders)
         if not commands:
             raise ValueError("orders must not be empty")
@@ -281,9 +272,58 @@ class AsyncHyperliquid:
                 normalized[index] = _market_order(
                     commands[index], mid, is_outcome=markets[index].coin.startswith("#")
                 )
+        return _encode_orders(normalized, markets)
+
+    async def _encode_cancels(
+        self, orders: Sequence[CancelOrder]
+    ) -> tuple[EncodedCancel, ...]:
+        commands = tuple(orders)
+        if not commands:
+            raise ValueError("orders must not be empty")
+        markets = await self._info._market_infos(
+            tuple(order.coin for order in commands)
+        )
+        return tuple(
+            EncodedCancel(a=market.asset, o=order.oid)
+            for order, market in zip(commands, markets, strict=True)
+        )
+
+    async def _encode_cancels_by_cloid(
+        self, orders: Sequence[CancelByCloid]
+    ) -> tuple[EncodedCancelByCloid, ...]:
+        commands = tuple(orders)
+        if not commands:
+            raise ValueError("orders must not be empty")
+        markets = await self._info._market_infos(
+            tuple(order.coin for order in commands)
+        )
+        return tuple(
+            EncodedCancelByCloid(asset=market.asset, cloid=str(order.cloid))
+            for order, market in zip(commands, markets, strict=True)
+        )
+
+    async def _leverage_asset(self, coin: str, leverage: int) -> int:
+        if leverage <= 0:
+            raise ValueError("leverage must be greater than zero")
+        return await self._info.asset_id(coin)
+
+    async def prepare_orders(
+        self,
+        orders: Sequence[PlaceOrderRequest],
+        *,
+        grouping: OrderGrouping = OrderGrouping.NA,
+        builder: Builder | None = None,
+    ) -> PreparedAction[PlaceOrderResponse]:
+        """Validate, resolve and encode orders without signing or sending.
+
+        Applies the same validation, rounding and market-order pricing as
+        ``place_orders`` and may read metadata and mid prices. Send the result
+        with ``send_prepared``.
+        """
+        from .exchange import _order_action
 
         return _order_action(
-            _encode_orders(normalized, markets),
+            await self._encode_place_orders(orders, grouping, builder),
             grouping,
             builder,
             network=self._exchange._network,
@@ -296,18 +336,8 @@ class AsyncHyperliquid:
         """Resolve and encode cancels by order ID without signing or sending."""
         from .exchange import _cancel_action
 
-        commands = tuple(orders)
-        if not commands:
-            raise ValueError("orders must not be empty")
-        markets = await self._info._market_infos(
-            tuple(order.coin for order in commands)
-        )
-        cancels = tuple(
-            EncodedCancel(a=market.asset, o=order.oid)
-            for order, market in zip(commands, markets, strict=True)
-        )
         return _cancel_action(
-            cancels,
+            await self._encode_cancels(orders),
             fast=fast,
             network=self._exchange._network,
             vault_address=self._exchange._vault_address,
@@ -319,18 +349,8 @@ class AsyncHyperliquid:
         """Resolve and encode cancels by client order ID without sending."""
         from .exchange import _cancel_by_cloid_action
 
-        commands = tuple(orders)
-        if not commands:
-            raise ValueError("orders must not be empty")
-        markets = await self._info._market_infos(
-            tuple(order.coin for order in commands)
-        )
-        cancels = tuple(
-            EncodedCancelByCloid(asset=market.asset, cloid=str(order.cloid))
-            for order, market in zip(commands, markets, strict=True)
-        )
         return _cancel_by_cloid_action(
-            cancels,
+            await self._encode_cancels_by_cloid(orders),
             fast=fast,
             network=self._exchange._network,
             vault_address=self._exchange._vault_address,
@@ -342,11 +362,8 @@ class AsyncHyperliquid:
         """Resolve and encode a leverage update without signing or sending."""
         from .exchange import _update_leverage_action
 
-        if leverage <= 0:
-            raise ValueError("leverage must be greater than zero")
-        asset = await self._info.asset_id(coin)
         return _update_leverage_action(
-            asset,
+            await self._leverage_asset(coin, leverage),
             leverage,
             is_cross=is_cross,
             network=self._exchange._network,
@@ -440,33 +457,7 @@ class AsyncHyperliquid:
         builder: Builder | None = None,
         expires_after: int | None = None,
     ) -> PlaceOrderResponse:
-        commands = tuple(orders)
-        if not commands:
-            raise ValueError("orders must not be empty")
-        _validate_orders(commands, grouping)
-
-        markets = await self._info._market_infos(
-            tuple(order["coin"] for order in commands)
-        )
-        venues = {market.is_spot for market in markets}
-        if len(venues) != 1:
-            raise ValueError("orders cannot mix spot and perpetual markets")
-        _validate_builder(builder, is_spot=markets[0].is_spot)
-
-        market_indexes = tuple(
-            index for index, order in enumerate(commands) if order["is_market"]
-        )
-        normalized = list(commands)
-        if market_indexes:
-            mids = await self._info._mid_prices(
-                tuple(markets[index] for index in market_indexes)
-            )
-            for index, mid in zip(market_indexes, mids, strict=True):
-                normalized[index] = _market_order(
-                    commands[index], mid, is_outcome=markets[index].coin.startswith("#")
-                )
-
-        encoded = _encode_orders(normalized, markets)
+        encoded = await self._encode_place_orders(orders, grouping, builder)
         return await self._exchange._submit_orders(
             encoded, grouping=grouping, builder=builder, expires_after=expires_after
         )
@@ -504,16 +495,7 @@ class AsyncHyperliquid:
         fast: bool = False,
         expires_after: int | None = None,
     ) -> CancelOrderResponse:
-        commands = tuple(orders)
-        if not commands:
-            raise ValueError("orders must not be empty")
-        markets = await self._info._market_infos(
-            tuple(order.coin for order in commands)
-        )
-        cancels = tuple(
-            EncodedCancel(a=market.asset, o=order.oid)
-            for order, market in zip(commands, markets, strict=True)
-        )
+        cancels = await self._encode_cancels(orders)
         return await self._exchange._submit_cancels(
             cancels, fast=fast, expires_after=expires_after
         )
@@ -536,18 +518,16 @@ class AsyncHyperliquid:
         fast: bool = False,
         expires_after: int | None = None,
     ) -> CancelOrderResponse:
-        commands = tuple(orders)
-        if not commands:
-            raise ValueError("orders must not be empty")
-        markets = await self._info._market_infos(
-            tuple(order.coin for order in commands)
+        from .exchange import _cancel_by_cloid_action
+
+        prepared = _cancel_by_cloid_action(
+            await self._encode_cancels_by_cloid(orders),
+            fast=fast,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
         )
-        cancels = tuple(
-            EncodedCancelByCloid(asset=market.asset, cloid=str(order.cloid))
-            for order, market in zip(commands, markets, strict=True)
-        )
-        return await self._exchange._submit_cloid_cancels(
-            cancels, fast=fast, expires_after=expires_after
+        return await self._exchange._submit_prepared(
+            prepared, expires_after=expires_after
         )
 
     @staticmethod
@@ -605,11 +585,17 @@ class AsyncHyperliquid:
         is_cross: bool = True,
         expires_after: int | None = None,
     ) -> DefaultActionResponse:
-        if leverage <= 0:
-            raise ValueError("leverage must be greater than zero")
-        asset = await self._info.asset_id(coin)
-        return await self._exchange._update_leverage(
-            asset, leverage, is_cross=is_cross, expires_after=expires_after
+        from .exchange import _update_leverage_action
+
+        prepared = _update_leverage_action(
+            await self._leverage_asset(coin, leverage),
+            leverage,
+            is_cross=is_cross,
+            network=self._exchange._network,
+            vault_address=self._exchange._vault_address,
+        )
+        return await self._exchange._submit_prepared(
+            prepared, expires_after=expires_after
         )
 
     async def update_isolated_margin(
