@@ -106,3 +106,22 @@ Response aliases
 .. autodata:: async_hyperliquid.types.DefaultActionResponse
 
 .. autodata:: async_hyperliquid.types.ActionResponse
+
+Prepared actions, recording, and rounding
+-----------------------------------------
+
+.. autoclass:: async_hyperliquid.exchange.PreparedAction
+   :members:
+   :undoc-members:
+
+.. autoclass:: async_hyperliquid.types.WireRequest
+   :members:
+   :undoc-members:
+
+.. autoclass:: async_hyperliquid.types.WireResponse
+   :members:
+   :undoc-members:
+
+.. automodule:: async_hyperliquid.rounding
+   :members:
+   :undoc-members:

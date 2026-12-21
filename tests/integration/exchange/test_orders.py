@@ -18,6 +18,7 @@ from async_hyperliquid.types import (
     TimeInForce,
     TriggerKind,
     CancelByCloid,
+    CancelOrderResponse,
     OrderGrouping,
     PlaceOrderRequest,
     ModifyOrderRequest,
@@ -673,3 +674,77 @@ async def test_close_positions(sub_hl: AsyncHyperliquid) -> None:
 async def test_close_all_positions(sub_hl: AsyncHyperliquid) -> None:
     response = await sub_hl.close_all_positions()
     assert response is None or response["status"] == "ok"
+
+
+def _assert_cancelled(response: CancelOrderResponse, count: int) -> None:
+    assert response["status"] == "ok", response
+    assert response["response"]["data"]["statuses"] == ["success"] * count, response
+
+
+def _chosen_nonce(client: AsyncHyperliquid) -> int:
+    # A caller-chosen nonce: inside the venue window, off the client's clock
+    # sequence, the way an engine that reserves nonces itself would pick one.
+    return client.exchange.next_nonce() + 60_000
+
+
+async def test_send_prepared(sub_hl: AsyncHyperliquid) -> None:
+    """Prepared orders and cancels are signed with the caller's nonce."""
+    cloid = Cloid.from_int(uuid4().int)
+    by_cloid = await _limit_request(sub_hl, "BTC")
+    by_cloid["cloid"] = cloid
+    by_oid = await _limit_request(sub_hl, "BTC")
+    nonce = _chosen_nonce(sub_hl)
+    resting: dict[str, int] = {}
+    try:
+        prepared = await sub_hl.prepare_orders((by_cloid, by_oid))
+        placed = await sub_hl.send_prepared(prepared, nonce=nonce)
+        assert placed["status"] == "ok", placed
+        statuses = placed["response"]["data"]["statuses"]
+        for label, status in zip(("cloid", "oid"), statuses, strict=True):
+            entry = cast(JsonObject, status).get("resting")
+            if isinstance(entry, dict) and isinstance(entry.get("oid"), int):
+                resting[label] = cast(int, entry["oid"])
+        assert set(resting) == {"cloid", "oid"}, placed
+
+        cancel_by_cloid = await sub_hl.prepare_cancels_by_cloid(
+            (CancelByCloid("BTC", cloid),)
+        )
+        _assert_cancelled(
+            await sub_hl.send_prepared(cancel_by_cloid, nonce=nonce + 1), 1
+        )
+        resting.pop("cloid")
+
+        cancel = await sub_hl.prepare_cancels((CancelOrder("BTC", resting["oid"]),))
+        _assert_cancelled(
+            await sub_hl.exchange.send_prepared(cancel, nonce=nonce + 2), 1
+        )
+        resting.pop("oid")
+        assert sub_hl.exchange.next_nonce() > nonce + 2
+    finally:
+        if resting:
+            await _cancel(sub_hl, [CancelOrder("BTC", oid) for oid in resting.values()])
+
+
+async def test_send_prepared_update_leverage(sub_hl: AsyncHyperliquid) -> None:
+    """A prepared leverage change applies and is restored afterwards."""
+    address = sub_hl.exchange.execution_address
+    for position in await sub_hl.info.positions(address):
+        if position.get("coin") == "BTC" and float(position.get("szi", "0")):
+            pytest.skip("sub-account holds a BTC position")  # type: ignore
+    original = (await sub_hl.info.active_asset_data(address, "BTC"))["leverage"]
+    original_cross = original["type"] == "cross"
+    target = (1 if original["value"] != 1 else 2, not original_cross)
+    try:
+        prepared = await sub_hl.prepare_update_leverage(
+            "BTC", target[0], is_cross=target[1]
+        )
+        response = await sub_hl.send_prepared(prepared, nonce=_chosen_nonce(sub_hl))
+        assert response["status"] == "ok", response
+        current = (await sub_hl.info.active_asset_data(address, "BTC"))["leverage"]
+        assert (current["value"], current["type"] == "cross") == target
+    finally:
+        restore = await sub_hl.prepare_update_leverage(
+            "BTC", original["value"], is_cross=original_cross
+        )
+        restored = await sub_hl.send_prepared(restore, nonce=_chosen_nonce(sub_hl))
+        assert restored["status"] == "ok", restored

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-18 18:48+0800\n"
+"POT-Creation-Date: 2026-12-21 13:31+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/async-hyperliquid.rst:2 9bbda214bb8542f083335ecc4ee704d6
+#: ../../reference/async-hyperliquid.rst:2 4bebe75aac604acfa15fab92daabfb90
 msgid "AsyncHyperliquid"
 msgstr ""
 
-#: ../../reference/async-hyperliquid.rst:6 d2601955204640b1afed56514e437091
+#: ../../reference/async-hyperliquid.rst:6 721afd5dc09c43c3b3790e0e23bdda3b
 msgid ""
 "This reference includes methods that place, modify, cancel, and close "
 "orders; change leverage or margin; and move assets. A signature is not a "
@@ -36,12 +36,11 @@ msgstr ""
 "administration` 和 :doc:`../howto/lifecycle-reconciliation`。请从 testnet "
 "开始，并在替换前对每个含糊的已签名结果进行对账。"
 
-#: 1213cdf5ddd44f5e9e9b5e3fd47d2b07 async_hyperliquid.client.AsyncHyperliquid:1
-#: of
-msgid "Resource owner plus intent-level order workflows."
-msgstr ""
+#: ../../reference/async-hyperliquid.rst:14 7242c238e477447995458e4b16a95331
+msgid "Shared contract"
+msgstr "共享契约"
 
-#: ../../reference/async-hyperliquid.rst:17 4b80c5002a5c4320875b99fc092bd5ee
+#: ../../reference/async-hyperliquid.rst:16 e5a097f22cf24f358727c3a663d600c9
 msgid ""
 "Use the root client for workflows that resolve coins, metadata, prices, "
 "token precision, or positions. Use ``.info`` for reads and ``.exchange`` "
@@ -50,41 +49,116 @@ msgstr ""
 "对于需要解析币种、元数据、价格、token 精度或持仓的工作流，请使用 root client。使用 ``.info`` 进行读取，使用 "
 "``.exchange`` 执行 :doc:`exchange-client` 中列出的独立于 Info 的操作。"
 
-#: ../../reference/async-hyperliquid.rst:22 714ca5b6e5c342d297004363cbab0ecd
-msgid "Shared contract"
-msgstr "共享契约"
-
-#: ../../reference/async-hyperliquid.rst:24 d3c956cd21da4acca3edb338b56a9243
+#: ../../reference/async-hyperliquid.rst:20 5513a75944cb49b3834a80f976809808
 msgid ""
 "Use the client as an async context manager, or pair ``open()`` with "
 "``close()``. The root client owns the shared HTTP transport."
-msgstr "请将客户端用作 async 上下文管理器，或配对调用 ``open()`` 与 ``close()``。root client 拥有共享的 HTTP transport。"
+msgstr ""
+"请将客户端用作 async 上下文管理器，或配对调用 ``open()`` 与 ``close()``。root client 拥有共享的 "
+"HTTP transport。"
 
-#: ../../reference/async-hyperliquid.rst:26 bd66b80751464de19aa7e05c24d518b5
+#: ../../reference/async-hyperliquid.rst:22 b370df4423514cb8ade063e9062f201a
 msgid ""
 "Public amounts, prices, and sizes are human-readable ``float`` values. "
 "The client resolves venue metadata before encoding; consult "
 ":doc:`../howto/markets` for accepted coin names and precision behavior."
-msgstr "公共数量、价格和 size 使用人类可读的 ``float`` 值。客户端会在编码前解析交易场所元数据；可接受的 coin 名称和精度行为请参见 :doc:`../howto/markets`。"
+msgstr ""
+"公共数量、价格和 size 使用人类可读的 ``float`` 值。客户端会在编码前解析交易场所元数据；可接受的 coin 名称和精度行为请参见 "
+":doc:`../howto/markets`。"
 
-#: ../../reference/async-hyperliquid.rst:29 e96eca8a58b24b9bb575a06535fb69bc
+#: ../../reference/async-hyperliquid.rst:25 c6291df516fd4d329d862f1a799bea63
 msgid ""
 "Signed methods return a typed success-or-rejection union. ``status == "
 "\"err\"`` is returned data, while local validation, transport, and "
 "malformed-response failures raise exceptions. See :doc:`response-types` "
 "and :doc:`errors`."
-msgstr "签名方法返回带类型的成功或拒绝联合类型。``status == \"err\"`` 是返回数据，而本地验证、传输和响应格式错误会抛出异常。参见 :doc:`response-types` 和 :doc:`errors`。"
+msgstr ""
+"签名方法返回带类型的成功或拒绝联合类型。``status == \"err\"`` 是返回数据，而本地验证、传输和响应格式错误会抛出异常。参见 "
+":doc:`response-types` 和 :doc:`errors`。"
 
-#: ../../reference/async-hyperliquid.rst:32 d961e2d360a74cb5abdbe39730ff9f7a
+#: ../../reference/async-hyperliquid.rst:28 3b4e71a2ba274b12971d417911f3351b
 msgid ""
 "A timeout does not prove that a signed action failed. The client does not"
 " retry signed actions automatically; reconcile through trusted Info reads"
 " before replacement."
 msgstr "超时不能证明签名操作失败。客户端不会自动重试签名操作；替换前请通过可信的 Info 查询核对状态。"
 
-#: ../../reference/async-hyperliquid.rst:36 ea4b247661c5496b865b8e9221a2ac0d
+#: ../../reference/async-hyperliquid.rst:32 41199aa916854d5ca742c1d97c4b5a40
 msgid ""
 "The method signatures below are the authoritative parameter and return-"
 "type reference. The order and transfer guides define the required safety "
 "procedure and response handling without repeating it under every method."
 msgstr "下方方法签名是参数和返回类型的权威参考。订单与转账指南定义了必须遵循的安全流程和响应处理，无需在每个方法下重复。"
+
+#: 489638a4840147e392922c199816e4d1 async_hyperliquid.client.AsyncHyperliquid:1
+#: of
+msgid "Resource owner plus intent-level order workflows."
+msgstr ""
+
+#: 7e81a28fc2c24e4d840a6fa18b2f1174
+#: async_hyperliquid.client.AsyncHyperliquid.prepare_cancels:1 of
+msgid "Resolve and encode cancels by order ID without signing or sending."
+msgstr "解析并编码按订单 ID 撤单的动作，不签名也不发送。"
+
+#: 5aaf8c21eaa54c93a5ac00bba49f2693
+#: async_hyperliquid.client.AsyncHyperliquid.prepare_cancels_by_cloid:1 of
+msgid "Resolve and encode cancels by client order ID without sending."
+msgstr "解析并编码按客户端订单 ID 撤单的动作，不发送。"
+
+#: 44ebd6d3ed9c4f1e9b078c1841630dd4
+#: async_hyperliquid.client.AsyncHyperliquid.prepare_orders:1 of
+msgid "Validate, resolve and encode orders without signing or sending."
+msgstr "校验、解析并编码订单，不签名也不发送。"
+
+#: ad0b2164f908427ea94bedf2dd7d861e
+#: async_hyperliquid.client.AsyncHyperliquid.prepare_orders:3 of
+msgid ""
+"Applies the same validation, rounding and market-order pricing as "
+"``place_orders`` and may read metadata and mid prices. Send the result "
+"with ``send_prepared``."
+msgstr "采用与 ``place_orders`` 相同的校验、取整和市价单定价，可能读取元数据和中间价。用 ``send_prepared`` 发送结果。"
+
+#: 79b3ac28207f410e8b216925320adf4d
+#: async_hyperliquid.client.AsyncHyperliquid.prepare_update_leverage:1 of
+msgid "Resolve and encode a leverage update without signing or sending."
+msgstr "解析并编码杠杆调整动作，不签名也不发送。"
+
+#: async_hyperliquid.client.AsyncHyperliquid.send_prepared:1
+#: c23beebc2683420cbc750d021fdb8246 of
+msgid "Sign ``prepared`` with ``nonce`` and send it in one HTTP request."
+msgstr "用 ``nonce`` 为 ``prepared`` 签名，并通过一次 HTTP 请求发送。"
+
+#: a8bfe48098114a4eb7c26f77bd6397c3
+#: async_hyperliquid.client.AsyncHyperliquid.send_prepared:3 of
+msgid ""
+"Equivalent to ``self.exchange.send_prepared``: no metadata read, no "
+"rounding, exactly one request."
+msgstr "等同于 ``self.exchange.send_prepared``：不读取元数据、不取整、只发一次请求。"
+
+#: 7567bbb2584742d583d5aacceaf730af
+#: async_hyperliquid.AsyncHyperliquid.wire_hook:1 of
+msgid "Callback that receives every request and response on this client."
+msgstr "接收此客户端每个请求和响应的回调。"
+
+#: async_hyperliquid.AsyncHyperliquid.wire_hook:3
+#: dc5102c0ec0e489fbce3f708e2bc1c0c of
+msgid ""
+"Off (``None``) by default. When set, it is called synchronously with a "
+"``WireRequest`` holding the serialized body just before each Info or "
+"Exchange request is handed to aiohttp, and with a ``WireResponse`` once a"
+" response arrives. For a 2xx reply the response body is the complete raw "
+"body, read after decoding; for any other status it is the same at most 64"
+" KiB already buffered that ``HttpError.body`` carries, so a hook never "
+"changes the outcome or timing of a failure. Request bodies of signed "
+"actions contain the signature, never the signing key. An ``Exception`` "
+"raised by the hook is logged and dropped; a ``BaseException`` such as "
+"``CancelledError`` propagates as is. Async functions are not supported "
+"and are rejected with ``TypeError``. Intended for recording test "
+"cassettes."
+msgstr ""
+"默认关闭（``None``）。设置后，在每个 Info 或 Exchange 请求交给 aiohttp 之前，会同步调用它并传入包含序列化请求体的"
+" ``WireRequest``；收到响应后再传入 ``WireResponse``。对于 2xx "
+"回复，响应体是解码后读取的完整原始响应体；对于其他状态码，则是 ``HttpError.body`` 所携带的、已缓冲的至多 64 KiB "
+"数据，因此 hook 永远不会改变失败的结果或耗时。已签名动作的请求体包含签名，但绝不包含签名私钥。hook 抛出的 ``Exception`` "
+"会被记录日志并丢弃；``CancelledError`` 等 ``BaseException`` 会原样向上抛出。不支持异步函数，传入会以 "
+"``TypeError`` 拒绝。用于录制测试 cassette。"

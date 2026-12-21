@@ -1,0 +1,2957 @@
+{
+  "failures": {
+    "connect_refused/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "context": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "suppress_context": true,
+            "type": "aiohttp.client_exceptions.ClientConnectorError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "connect_refused/update_leverage": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=updateLeverage nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "context": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "suppress_context": true,
+            "type": "aiohttp.client_exceptions.ClientConnectorError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=updateLeverage nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "connect_refused/usd_transfer": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=usdSend nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "context": {
+              "suppress_context": false,
+              "type": "builtins.ConnectionRefusedError"
+            },
+            "suppress_context": true,
+            "type": "aiohttp.client_exceptions.ClientConnectorError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=usdSend nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "connect_timeout/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "cause": {
+            "cause": {
+              "args": [],
+              "suppress_context": false,
+              "type": "asyncio.exceptions.CancelledError"
+            },
+            "context": {
+              "args": [],
+              "suppress_context": false,
+              "type": "asyncio.exceptions.CancelledError"
+            },
+            "suppress_context": true,
+            "type": "builtins.TimeoutError"
+          },
+          "context": {
+            "cause": {
+              "args": [],
+              "suppress_context": false,
+              "type": "asyncio.exceptions.CancelledError"
+            },
+            "context": {
+              "args": [],
+              "suppress_context": false,
+              "type": "asyncio.exceptions.CancelledError"
+            },
+            "suppress_context": true,
+            "type": "builtins.TimeoutError"
+          },
+          "suppress_context": true,
+          "type": "aiohttp.client_exceptions.ConnectionTimeoutError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "dns_failure/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": {
+              "suppress_context": false,
+              "type": "builtins.OSError"
+            },
+            "context": {
+              "suppress_context": false,
+              "type": "builtins.OSError"
+            },
+            "suppress_context": true,
+            "type": "aiohttp.client_exceptions.ClientConnectorDNSError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "dropped_after_write/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": null,
+            "context": null,
+            "suppress_context": false,
+            "type": "aiohttp.client_exceptions.ServerDisconnectedError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "info_status_500_before_signing/close_all_positions": {
+      "exception": {
+        "args": [
+          "'HTTP request failed with status 500'"
+        ],
+        "cause": null,
+        "context": null,
+        "message": "HTTP request failed with status 500",
+        "suppress_context": false,
+        "type": "async_hyperliquid.errors.HttpError"
+      },
+      "exchange_requests": 0
+    },
+    "info_status_500_before_signing/place_orders": {
+      "exception": {
+        "args": [
+          "'HTTP request failed with status 500'"
+        ],
+        "cause": null,
+        "context": null,
+        "message": "HTTP request failed with status 500",
+        "suppress_context": false,
+        "type": "async_hyperliquid.errors.HttpError"
+      },
+      "exchange_requests": 0
+    },
+    "invalid_json/approve_agent": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=approveAgent nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'response is not valid JSON'"
+          ],
+          "cause": null,
+          "context": {
+            "args": [
+              "'Expecting value: line 1 column 1 (char 0)'"
+            ],
+            "cause": null,
+            "context": {
+              "args": [
+                "0"
+              ],
+              "suppress_context": false,
+              "type": "builtins.StopIteration"
+            },
+            "suppress_context": true,
+            "type": "json.decoder.JSONDecodeError"
+          },
+          "message": "response is not valid JSON",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=approveAgent nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "invalid_json/modify_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=batchModify nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'response is not valid JSON'"
+          ],
+          "cause": null,
+          "context": {
+            "args": [
+              "'Expecting value: line 1 column 1 (char 0)'"
+            ],
+            "cause": null,
+            "context": {
+              "args": [
+                "0"
+              ],
+              "suppress_context": false,
+              "type": "builtins.StopIteration"
+            },
+            "suppress_context": true,
+            "type": "json.decoder.JSONDecodeError"
+          },
+          "message": "response is not valid JSON",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=batchModify nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "invalid_json/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'response is not valid JSON'"
+          ],
+          "cause": null,
+          "context": {
+            "args": [
+              "'Expecting value: line 1 column 1 (char 0)'"
+            ],
+            "cause": null,
+            "context": {
+              "args": [
+                "0"
+              ],
+              "suppress_context": false,
+              "type": "builtins.StopIteration"
+            },
+            "suppress_context": true,
+            "type": "json.decoder.JSONDecodeError"
+          },
+          "message": "response is not valid JSON",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_302/cancel_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=cancel nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 302'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 302",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=cancel nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_422_with_body/cancel_orders_by_cloid": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=cancelByCloid nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 422'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 422",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=cancelByCloid nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_422_with_body/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 422'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 422",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_429/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 429'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 429",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_429/withdraw": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=withdraw3 nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 429'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 429",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=withdraw3 nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "status_500/update_leverage": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=updateLeverage nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed with status 500'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "HTTP request failed with status 500",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=updateLeverage nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "timeout_after_write/cancel_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=cancel nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "aiohttp.client_exceptions.SocketTimeoutError"
+        },
+        "message": "signed action outcome is indeterminate: type=cancel nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "timeout_after_write/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "aiohttp.client_exceptions.SocketTimeoutError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "tls_failure/cancel_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=cancel nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'HTTP request failed'"
+          ],
+          "cause": null,
+          "context": {
+            "cause": {
+              "suppress_context": false,
+              "type": "ssl.SSLError"
+            },
+            "context": {
+              "suppress_context": false,
+              "type": "ssl.SSLError"
+            },
+            "suppress_context": true,
+            "type": "aiohttp.client_exceptions.ClientConnectorSSLError"
+          },
+          "message": "HTTP request failed",
+          "suppress_context": true,
+          "type": "async_hyperliquid.errors.HttpError"
+        },
+        "message": "signed action outcome is indeterminate: type=cancel nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 0
+    },
+    "unknown_coin_before_signing": {
+      "exception": {
+        "args": [
+          "'unknown market: NOPE'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange_requests": 0
+    },
+    "wrong_structure/place_orders": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=order nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'exchange response has an unexpected type'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "exchange response has an unexpected type",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=order nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "wrong_structure/place_twap": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=twapOrder nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'exchange response has an unexpected type'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "exchange response has an unexpected type",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=twapOrder nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    },
+    "wrong_structure/schedule_cancel": {
+      "exception": {
+        "args": [
+          "'signed action outcome is indeterminate: type=scheduleCancel nonce=1700000000000'"
+        ],
+        "cause": null,
+        "context": {
+          "args": [
+            "'exchange response has an unexpected type'"
+          ],
+          "cause": null,
+          "context": null,
+          "message": "exchange response has an unexpected type",
+          "suppress_context": false,
+          "type": "async_hyperliquid.errors.ProtocolError"
+        },
+        "message": "signed action outcome is indeterminate: type=scheduleCancel nonce=1700000000000",
+        "suppress_context": true,
+        "type": "async_hyperliquid.errors.IndeterminateActionError"
+      },
+      "exchange_requests": 1
+    }
+  },
+  "invalid_inputs": {
+    "cancel_orders/empty": {
+      "exception": {
+        "args": [
+          "'orders must not be empty'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "cancel_orders/unknown_coin": {
+      "exception": {
+        "args": [
+          "'unknown market: NOPE'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "cancel_orders_by_cloid/empty": {
+      "exception": {
+        "args": [
+          "'orders must not be empty'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "cancel_orders_by_cloid/unknown_coin": {
+      "exception": {
+        "args": [
+          "'unknown market: NOPE'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "exchange.noop/negative_nonce": {
+      "exception": {
+        "args": [
+          "'nonce must not be negative'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "exchange.schedule_cancel/negative": {
+      "exception": {
+        "args": [
+          "'cancel_at must not be negative'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "modify_order/negative_oid": {
+      "exception": {
+        "args": [
+          "'oid must not be negative'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "modify_orders/empty": {
+      "exception": {
+        "args": [
+          "'orders must not be empty'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_limit_order/market": {
+      "exception": {
+        "args": [
+          "'place_limit_order requires is_market=False'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_market_order/limit": {
+      "exception": {
+        "args": [
+          "'place_market_order requires is_market=True'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_orders/bad_slippage": {
+      "exception": {
+        "args": [
+          "'slippage must be finite and in [0, 1)'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_orders/builder_fee_too_high": {
+      "exception": {
+        "args": [
+          "'builder fee_tenths_bps must be <= 100 for perpetual orders'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "place_orders/empty": {
+      "exception": {
+        "args": [
+          "'orders must not be empty'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_orders/mixed_spot_and_perp": {
+      "exception": {
+        "args": [
+          "'orders cannot mix spot and perpetual markets'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "place_orders/negative_price": {
+      "exception": {
+        "args": [
+          "'price must be finite and greater than zero'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "place_orders/normal_tpsl_single": {
+      "exception": {
+        "args": [
+          "'normalTpsl requires a parent and at least one trigger child'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_orders/unknown_coin": {
+      "exception": {
+        "args": [
+          "'unknown market: NOPE'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "place_trigger_order/limit": {
+      "exception": {
+        "args": [
+          "'place_trigger_order requires a trigger order_type'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "place_twap/zero_minutes": {
+      "exception": {
+        "args": [
+          "'minutes must be greater than zero'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "update_leverage/negative": {
+      "exception": {
+        "args": [
+          "'leverage must be greater than zero'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    },
+    "update_leverage/unknown_coin": {
+      "exception": {
+        "args": [
+          "'unknown market: NOPE'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 0
+    },
+    "update_leverage/zero": {
+      "exception": {
+        "args": [
+          "'leverage must be greater than zero'"
+        ],
+        "cause": null,
+        "context": null,
+        "suppress_context": false,
+        "type": "builtins.ValueError"
+      },
+      "exchange": [],
+      "info": [],
+      "last_nonce": 0
+    }
+  },
+  "sequences": {
+    "sequence": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"95000\", \"s\": \"0.01\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xf7f25c838e4a0f59639a5be93871e72bb0202518c462e9b0ee79f41704ec25e4\", \"s\": \"0x6785cace39e2ad4a96fe2b0e621aaca7b831c867fffb54872a561cfb5f0e48a3\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 100}]}, \"nonce\": 1700000000001, \"signature\": {\"r\": \"0x1fcd7666568ad93f2a92a44de1769078312489b8221704d8d19470b1df6b6062\", \"s\": \"0x40a60d7a0a85d946e1df7082331a6e12357129db9de634f2a393d93c53c72687\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancelByCloid\", \"cancels\": [{\"asset\": 1, \"cloid\": \"0xabababababababababababababababab\"}]}, \"nonce\": 1700000000002, \"signature\": {\"r\": \"0x77fd8f0d0ec7bebb7aa7bf51a58247f5135a44f4baa35a2e1811e61104e3dd47\", \"s\": \"0x5e2741f340b592eeda6b5ddee0e0cd6ad6493411c207c4ad173dbddb9e93ae62\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"updateLeverage\", \"asset\": 1, \"isCross\": false, \"leverage\": 4}, \"nonce\": 1700000000003, \"signature\": {\"r\": \"0x3cd1896e7ed01445ab8b7e119f3b4b578c4f229062fb8cb766ecf9ada2a35808\", \"s\": \"0x161ac20c03de1aa59d5c378e28ca48d5e8ef1ec442f0f7108996b38a548e1473\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": false, \"p\": \"1900.2\", \"s\": \"0.5\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000004, \"signature\": {\"r\": \"0xe8ff52e35f3485bb3ec7c899747e2fd733d6582a88d116b4b42e1f4569c1c6cb\", \"s\": \"0x7e262564c14295ec3f88370e1dbab7e784dc5f0f13e51d79633292400ab0599f\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"noop\"}, \"nonce\": 1700000000050, \"signature\": {\"r\": \"0x59e71d97a00aa3b4afe3ecfa220a48924bb5dfeb540d0fc2331584cf7a458e08\", \"s\": \"0x19f558de2a4efbf52db186ffefd78eb3c555d68f1160763b3114aad537eb822d\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"96000\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000051, \"signature\": {\"r\": \"0x5bb462e8888d473345ba6690183c89b40967a8a1e957985f36b4772eafc87b35\", \"s\": \"0x32f292b2a6b73e69533433abbb6f96a07c69fc9d17532625bab014ba6d0aebac\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"modify\", \"oid\": 100, \"order\": {\"a\": 0, \"b\": true, \"p\": \"95500\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}}, \"nonce\": 1700000000052, \"signature\": {\"r\": \"0x69df40b03f18caa252982de05bfaf1f3746a44035286f6ffc4d84840589df28b\", \"s\": \"0x790003e6f942cdebe9616743e01e04fdd75ce63d254118025bd911ca93204921\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"usdSend\", \"amount\": \"1\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"time\": 1700000000053, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000053, \"signature\": {\"r\": \"0x1177257ce1c916e989d659dbc3ef11edf4aa5b9b8a58ccc7105607f1d0f096b3\", \"s\": \"0x183fbe4ba78cea8c9012baeb0e4191a7bceb29760f605c36b461f4b4381894c6\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 101}], \"f\": true}, \"nonce\": 1700000000054, \"signature\": {\"r\": \"0x6d33f5385c88736b297feb336a69a590b1837405a0db66a14c035a2dc7bcbeee\", \"s\": \"0x5edca5874a615bd49b74a51d883f477b93da122eccb388b08a01a6a19d22c416\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"scheduleCancel\"}, \"nonce\": 1700000000055, \"signature\": {\"r\": \"0x125032a0574307e53bc5ba983d1dea06cd4c9a33d4ddb3cb074fdd91a8f60ae5\", \"s\": \"0xdb8456179ec0e815ccf233e3046c6d2a146778cc8ed1aaaf71cf56b776962bb\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 1700000000055,
+      "results": [
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "args": [
+            "'orders cannot mix spot and perpetual markets'"
+          ],
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "builtins.ValueError"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "args": [
+            "'leverage must be greater than zero'"
+          ],
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "builtins.ValueError"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        }
+      ]
+    },
+    "sequence/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"95000\", \"s\": \"0.01\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb32be80c9a74be1208ccc1550764a73167a43d04ca56bec73d36fc7302c483ef\", \"s\": \"0x138fc622785a635280bbda177171efb74cf4085cf6e9b81590727bba305ca73f\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 100}]}, \"nonce\": 1700000000001, \"signature\": {\"r\": \"0x2afb44a85a6b08b8832e119012b5bb67e41bc0373318529347232591b5aef52c\", \"s\": \"0x1d9cbdca0bccf5cfa256f85030c213da7177cc3d1bd02af0b59704a886e4f6b2\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancelByCloid\", \"cancels\": [{\"asset\": 1, \"cloid\": \"0xabababababababababababababababab\"}]}, \"nonce\": 1700000000002, \"signature\": {\"r\": \"0x436cc4f12c97ac947a7fdd0255821343c1c29ec3d674f69c76e157230d299281\", \"s\": \"0x3675a819d2041cdde0a732e014e108cee00e45a7d5558a68f7dced55115dd88b\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"updateLeverage\", \"asset\": 1, \"isCross\": false, \"leverage\": 4}, \"nonce\": 1700000000003, \"signature\": {\"r\": \"0x4de884e51a862b43c6a6339d846d632cbb2316abe17346872db8c29adaa997b6\", \"s\": \"0x434307769b2bd35f326dfbcfdc5892102db10884653e21959d0b657a47e6cb6f\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": false, \"p\": \"1900.2\", \"s\": \"0.5\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000004, \"signature\": {\"r\": \"0x254171a9f354345af74c286f05a7dc048fe3a9e00e6a9992a10cee4baab22c08\", \"s\": \"0x4f6246cb9a6666dce58069c80082996b87ce9941ac9dc916e1764a2e7b1e4b34\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"noop\"}, \"nonce\": 1700000000050, \"signature\": {\"r\": \"0xe3be5ec1c157bf5739d70e309e7f4a5ac95209f1804883eff70c78d46566d3f5\", \"s\": \"0x55e3efee64aaf40e6489a32a033366ab957050d4bf9483fadd9c0e3467862eba\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"96000\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000051, \"signature\": {\"r\": \"0xbb4572edb016b60b4daac86f2484f4704a3457577ca700635651fdf3dcc6fa1d\", \"s\": \"0x2832bbb6c87a9762a461dfa9c24121f51639cb4b8b7a6d07df74ea282dee1988\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"modify\", \"oid\": 100, \"order\": {\"a\": 0, \"b\": true, \"p\": \"95500\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}}, \"nonce\": 1700000000052, \"signature\": {\"r\": \"0x578078a1e063aaeb98bc77d0b9ec72966ee882bdbd9ebf1712644578adb30b89\", \"s\": \"0x5800face69857638eb58a85497a6a7b304b97a46199ae375cfc298fc53180a14\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"usdSend\", \"amount\": \"1\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"time\": 1700000000053, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000053, \"signature\": {\"r\": \"0x1177257ce1c916e989d659dbc3ef11edf4aa5b9b8a58ccc7105607f1d0f096b3\", \"s\": \"0x183fbe4ba78cea8c9012baeb0e4191a7bceb29760f605c36b461f4b4381894c6\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 101}], \"f\": true}, \"nonce\": 1700000000054, \"signature\": {\"r\": \"0x189b9820a5ab45f859c00daf11b7b105c06a2c959d1e7c575cb5e6ca37a938a\", \"s\": \"0x30046540da8c0d129ca1c62da7ee7ad35aa8f174cd4f0b2feb4a4f8a8825deab\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        },
+        {
+          "body": "{\"action\": {\"type\": \"scheduleCancel\"}, \"nonce\": 1700000000055, \"signature\": {\"r\": \"0xb539702192d17359dd3d1e0711316af8e0a09e28baea29b5456abcd3f27bf11b\", \"s\": \"0x6f8e16b9682d00a90b08e3584966f48b242304794658da84a2b5cc91970e785d\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "last_nonce": 1700000000055,
+      "results": [
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "args": [
+            "'orders cannot mix spot and perpetual markets'"
+          ],
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "builtins.ValueError"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "args": [
+            "'leverage must be greater than zero'"
+          ],
+          "cause": null,
+          "context": null,
+          "suppress_context": false,
+          "type": "builtins.ValueError"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                {
+                  "resting": {
+                    "oid": 100
+                  }
+                }
+              ]
+            },
+            "type": "order"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "data": {
+              "statuses": [
+                "success"
+              ]
+            },
+            "type": "cancel"
+          },
+          "status": "ok"
+        },
+        {
+          "response": {
+            "type": "default"
+          },
+          "status": "ok"
+        }
+      ]
+    }
+  },
+  "submit_action_calls": {
+    "agent_send_asset": 1,
+    "batch_place_orders": 1,
+    "cancel_by_cloid": 1,
+    "cancel_order": 1,
+    "cancel_orders": 1,
+    "cancel_orders/fast_expiry": 1,
+    "cancel_orders/vault": 1,
+    "cancel_orders_by_cloid": 1,
+    "cancel_orders_by_cloid/fast": 1,
+    "cancel_twap": 1,
+    "close_all_positions": 1,
+    "close_all_positions/vault": 1,
+    "close_position": 1,
+    "close_positions": 1,
+    "exchange.agent_enable_dex_abstraction": 1,
+    "exchange.agent_set_abstraction": 1,
+    "exchange.approve_agent": 0,
+    "exchange.approve_agent/unnamed": 0,
+    "exchange.approve_builder_fee": 0,
+    "exchange.authorize_aqav2_role": 1,
+    "exchange.claim_rewards": 1,
+    "exchange.convert_to_multi_sig_user": 0,
+    "exchange.create_sub_account": 1,
+    "exchange.hip3_liquidator_transfer": 1,
+    "exchange.merge_outcome": 1,
+    "exchange.merge_question": 1,
+    "exchange.negate_outcome": 1,
+    "exchange.noop/clock": 1,
+    "exchange.noop/explicit_nonce": 1,
+    "exchange.reserve_request_weight": 1,
+    "exchange.schedule_cancel": 1,
+    "exchange.schedule_cancel/clear_vault": 1,
+    "exchange.set_referrer_code": 1,
+    "exchange.split_outcome": 1,
+    "exchange.staking_deposit": 0,
+    "exchange.staking_withdraw": 0,
+    "exchange.token_delegate": 0,
+    "exchange.usd_class_transfer": 0,
+    "exchange.usd_class_transfer/vault": 0,
+    "exchange.usd_transfer": 0,
+    "exchange.use_big_blocks": 1,
+    "exchange.user_dex_abstraction": 0,
+    "exchange.user_set_abstraction": 0,
+    "exchange.vault_transfer": 1,
+    "exchange.vault_transfer/withdraw_vault": 1,
+    "exchange.vote_risk_free_rate": 1,
+    "exchange.withdraw": 0,
+    "exchange.withdraw/destination": 0,
+    "modify_order": 1,
+    "modify_orders": 1,
+    "place_limit_order": 1,
+    "place_market_order": 1,
+    "place_order/limit_keywords": 1,
+    "place_order/market_positional": 1,
+    "place_orders/alo_and_ioc": 1,
+    "place_orders/builder_and_expiry": 1,
+    "place_orders/limit_batch": 1,
+    "place_orders/market_mixed": 1,
+    "place_orders/normal_tpsl": 1,
+    "place_orders/spot": 1,
+    "place_orders/spot_market": 1,
+    "place_orders/vault": 1,
+    "place_trigger_order": 1,
+    "place_twap": 1,
+    "place_twap/advanced": 1,
+    "send_asset": 0,
+    "send_asset/vault": 0,
+    "send_to_evm_with_data": 0,
+    "spot_transfer": 0,
+    "update_isolated_margin": 1,
+    "update_isolated_margin/vault": 1,
+    "update_leverage/cross": 1,
+    "update_leverage/isolated_expiry": 1,
+    "update_leverage/vault": 1
+  },
+  "success": {
+    "agent_send_asset": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"agentSendAsset\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"sourceDex\": \"spot\", \"destinationDex\": \"\", \"token\": \"PURR:0x01010101010101010101010101010101\", \"amount\": \"2\", \"fromSubAccount\": \"\", \"nonce\": 1700000000000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe52fdc0f83aa3ce6459b7d3b1db888f0f5ef23e62fdb630f0f563ca37a799be2\", \"s\": \"0x3d81ae3533b7ddcf28dfb5209353db83b163518348e1e3d57a331def11431723\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000090000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "batch_place_orders": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": false, \"p\": \"2222.2\", \"s\": \"0.3\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x2fd0683af3b160b171a2079e8479b1b270b639f074c9e5e5f41cc32a6d4037a2\", \"s\": \"0x2b64720e6c1ba6eada4a42c3b9f2cf298a520bcebf98b593fe812cf26b52473f\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_by_cloid": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancelByCloid\", \"cancels\": [{\"asset\": 10000, \"cloid\": \"0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe9dd43838cbe03d97d5e86d21a825d403818c1da9147834a3ba1b882c3bb4d4b\", \"s\": \"0x556ddd50193463a2ff61f8549095f7b41f8a5e7565526654969173aa74a3dc99\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000005000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_order": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 1}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x804183d990ec3375b378649c4bdf4549cccf0ee7b98e3400b923288b29615da6\", \"s\": \"0x4d3737d6913c8565ac061dc12463da85000866372a0216001c8a348f203ea3d8\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_orders": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 0, \"o\": 123456789}, {\"a\": 10000, \"o\": 42}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb76fa74bccef140f2d6de0621182cd074aedb87c4f194d368da935f34a86e403\", \"s\": \"0x73310e15a7725af2ecbe6b3a774968d73abe749bc731690e67d2c40e5489249e\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success",
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_orders/fast_expiry": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 1, \"o\": 7}], \"f\": true}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x52b2537096ec222baea84789c9158f3215ac8eed9602594646052bc0c3e68a3a\", \"s\": \"0x2d3a9f232e4af2f2ead1c3a9241695e5d8624d01d8a93ba9314dbc2c107375f0\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000010000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_orders/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancel\", \"cancels\": [{\"a\": 1, \"o\": 8}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe31b37dcdb847e930bb04ad0f290673474c55ca63e3217938732614c0f3854f6\", \"s\": \"0x5697f7d915adbb8dbe8455f0484339c0ddf380d95da5b30b15131f1272cd2729\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_orders_by_cloid": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancelByCloid\", \"cancels\": [{\"asset\": 0, \"cloid\": \"0xabababababababababababababababab\"}, {\"asset\": 1, \"cloid\": \"0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x88a7901ba40b71c079ebb7ca36faf09b4ff828ded96c34aa5980842ca15b8ed0\", \"s\": \"0x340404d3057e5e774fd6244f53265edfd3ff7902a50f5ac29f8c9fb0bff0f493\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success",
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_orders_by_cloid/fast": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cancelByCloid\", \"cancels\": [{\"asset\": 0, \"cloid\": \"0xabababababababababababababababab\"}], \"f\": true}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x67c14b4510c00c68ff00b1d9d83494624eda2e27060a9ec043e27e2d40e090b2\", \"s\": \"0x7a20e3647fa67623b94027df1f6f4917c975c6b3c580e01fbcd5c2900acc1407\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              "success"
+            ]
+          },
+          "type": "cancel"
+        },
+        "status": "ok"
+      }
+    },
+    "cancel_twap": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"twapCancel\", \"a\": 0, \"t\": 77}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5570b2d6006a3fb0b72b2f13edc2f54f4dea6ad2541bf765949fc67cc4cd7c16\", \"s\": \"0x1948b800c89eb4673172445e9b8e5787c601aca3dd1d02f3d1ee125af80aeeea\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "status": "success"
+          },
+          "type": "twapCancel"
+        },
+        "status": "ok"
+      }
+    },
+    "close_all_positions": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"95000\", \"s\": \"0.05\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}, {\"a\": 1, \"b\": true, \"p\": \"2100.3\", \"s\": \"1.5\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xa7ccf3f2ed4a019ba617f33f17309d2cf5d4370e3d61523e07a4af44e86dfb65\", \"s\": \"0x36f7d3b162996acbc811d300765288f2691dd1e855fbe2630b18c314d5972583\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"clearinghouseState\", \"user\": \"0x1111111111111111111111111111111111111111\", \"dex\": \"\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "close_all_positions/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"95000\", \"s\": \"0.05\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}, {\"a\": 1, \"b\": true, \"p\": \"2100.3\", \"s\": \"1.5\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x8d13456ec832d479d2b2b3865cb5ee369d93c24d62353ee974c3e25c70bad0ce\", \"s\": \"0x79ec1351e69f94ae5a6002a5e29e1e19523957f724bf00312877266292181e94\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": 1700000080000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"clearinghouseState\", \"user\": \"0x2222222222222222222222222222222222222222\", \"dex\": \"\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "close_position": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"95000\", \"s\": \"0.05\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x7807981d268ef11e793987f2384d34644fa69880a3a5fbf2cb049711e7b05062\", \"s\": \"0x3b0c6f7b253956ccadfbe3843e78a87517917f6c2e6a8922f29674fbf72b8dc5\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"clearinghouseState\", \"user\": \"0x1111111111111111111111111111111111111111\", \"dex\": \"\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "close_positions": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": true, \"p\": \"2100.3\", \"s\": \"1.5\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}, {\"a\": 0, \"b\": false, \"p\": \"95000\", \"s\": \"0.05\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\", \"builder\": {\"b\": \"0x3333333333333333333333333333333333333333\", \"f\": 10}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5b538eb50e989663bb37d8b9aec880c808929f22806209a206b6d1a4d9f47677\", \"s\": \"0x5fb762004d52b2bc994ff030cea458c285359515f7e77fd46c06f17f8a52fd8b\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"clearinghouseState\", \"user\": \"0x1111111111111111111111111111111111111111\", \"dex\": \"\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.agent_enable_dex_abstraction": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"agentEnableDexAbstraction\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x24c641561ff5a7405c37ad7ad8cfde0722ba145ba142cd8147604b0608dd088c\", \"s\": \"0x691f31c4448bb42d9464f266e6a21ac177756d1a4471527343644c0e33980877\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.agent_set_abstraction": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"agentSetAbstraction\", \"abstraction\": \"p\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x22102ca4a1b03fc92fb0c31e1f4e5082c7598418a31334a2ef19332dd9c7f4b3\", \"s\": \"0x3cb9dc70b0876b52beef20aa5e435f8127ca8e1dcd86072cccb4beb8020761f3\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.approve_agent": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"approveAgent\", \"agentAddress\": \"0x2222222222222222222222222222222222222222\", \"agentName\": \"bot\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xaefe70e1594298ee20676d7d7e4bb16843261b640af24a2bf48afa7825086ca3\", \"s\": \"0x1e07ee53c9673ec97fa731aac346bc89ce6b6ba79ce7fcd20c2e0e94ee7c9e0a\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.approve_agent/unnamed": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"approveAgent\", \"agentAddress\": \"0x2222222222222222222222222222222222222222\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x66c2429ee374181eb001ce9c483707a221505dac0baf0175365a30ef34648c37\", \"s\": \"0x766cb23c89d4574c11115eb9f86f77deee8121308e7239c00d05c1cb30c8e7fb\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.approve_builder_fee": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"approveBuilderFee\", \"maxFeeRate\": \"0.100%\", \"builder\": \"0x3333333333333333333333333333333333333333\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x68d2a5e3464a31899a76de26bc4633e6f60f509fbf03c86d8b6faa351a446a6b\", \"s\": \"0x3734b3e41421b053205930f8aa5868a80541bcca0c49d3544ffc9d5ea70e88d4\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.authorize_aqav2_role": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"authorizeAqav2Role\", \"token\": 42, \"role\": \"treasury\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x3e377d7a84bdaaccb251006acbef8012862b4761803d10cf3816f0406c6a11d4\", \"s\": \"0x6e700e5dd41ab933a8de91ffbfccfe0713823256bdc43e16013402c19db345ef\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.claim_rewards": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"claimRewards\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xef604a7f177d98f48af7ce66a226331572117742f926a90dc9af422d5e364717\", \"s\": \"0x72f5f59b2e088eb12826447edf612c437c305518686fa6ce0ea3a8fc2deb5a48\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.convert_to_multi_sig_user": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"convertToMultiSigUser\", \"signers\": \"{\\\"authorizedUsers\\\": [\\\"0x2222222222222222222222222222222222222222\\\", \\\"0x3333333333333333333333333333333333333333\\\"], \\\"threshold\\\": 2}\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xdefb8cc9380dd70d303c9f8b8a1b31b8000e7ae828ad9fad015ac295c1765edf\", \"s\": \"0x3d1737d1f6f0ee8ee4feb1d2a713cb4ad1c273dcd00a9362e551b276eb8469bb\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.create_sub_account": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"createSubAccount\", \"name\": \"sub-one\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x393be62b48089877147a9621a2a9d0c359bc78282ff381a9f4857bc9e751c453\", \"s\": \"0x471c626dbddbb4744fafb880d822f767c75886f0122e6e616254bd793571f099\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.hip3_liquidator_transfer": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"hip3LiquidatorTransfer\", \"dex\": \"xyz\", \"ntl\": 2000000000, \"isDeposit\": true}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x9029dde20b9c6cf44001847b48b0445561a3dae89d5bee0a05af9caee9dc3571\", \"s\": \"0x26bac59251e5a0fe29f8b62f74e64778d4eb587f2c823e5134214560e8dbac83\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.merge_outcome": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userOutcome\", \"mergeOutcome\": {\"outcome\": 10, \"amount\": null}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x6bd14cbbde2d762b7b11f1109818dce4ee1870fad3f35d5c92b7b7a953018afa\", \"s\": \"0x3665d5231a362efc85bb0151e94130de914c0d8e67311b62e77d9850f328f819\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.merge_question": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userOutcome\", \"mergeQuestion\": {\"question\": 3, \"amount\": \"1.25\"}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x2ee70f1115eb1dbdfa9546c297cf1920beaab63a5e91d33dcabbff760227a999\", \"s\": \"0x41d361f5e8c5d5317fa70da9965072595d67436c4667446d706810c379df3369\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.negate_outcome": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userOutcome\", \"negateOutcome\": {\"question\": 3, \"outcome\": 1, \"amount\": \"2\"}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xed0ae6e5af3a17335c3382122039c45fef2976c7d1ab1d8736c7c9c0f000c64d\", \"s\": \"0x1f0f505620a433986ba5774bf68b45374056606e326545cd091e65e008c3783c\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.noop/clock": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"noop\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x330034527a84f76166e7091daec25b7ca4183b78991de03b81e86ee4e54b3d46\", \"s\": \"0x1993c30621c94212f76ebe4b764ca7d43ef033ad18a52a1e138a360d9d95a723\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.noop/explicit_nonce": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"noop\"}, \"nonce\": 1699999999000, \"signature\": {\"r\": \"0xfada2bf67ec027f7073b986e4414f7aaf7298cf3407ee54184c7f2a3b267086c\", \"s\": \"0x79995d762c475b1cec053d1c089b0f60c6318b081dd192cbd7765eab78af1fac\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": 1700000001000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.reserve_request_weight": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"reserveRequestWeight\", \"weight\": 1000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe31074df6fd9686ba17e7e1362cd90176e3dc4670473d0531e1318457e5c0d18\", \"s\": \"0x31719919acf1695b13c18db89477d0962553f7661cd6b9d7673337bb655fc661\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.schedule_cancel": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"scheduleCancel\", \"time\": 1700000100000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x7bc02407d290b1877b12cc5383609329f8fb25ef9d208a0f6f4dfc10556d5fd1\", \"s\": \"0x43a5a81b762d50161343a46541b122fcd80d16b7735aefb6de9beb765773707c\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.schedule_cancel/clear_vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"scheduleCancel\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x305b72ae90d662b65107821ff9fb88d3aaf0a6bb5ca5f6aacd6cdb32c8fe4900\", \"s\": \"0x71334e561eabd64ab6764d2e6ab13199ba08dc1b8fadcc5fe59e6a87f08ed36c\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.set_referrer_code": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"setReferrer\", \"code\": \"CODE\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xc09c7aa1d876834157313b8b942d8d2d1f3249b5b05185048bc1c3fa49b8b154\", \"s\": \"0x28ad7990e6a88ba05dea15562f9c93ed2dec114aabb0aa48fcb5d01e1b4ccd9\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.split_outcome": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userOutcome\", \"splitOutcome\": {\"outcome\": 10, \"amount\": \"4.5\"}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x1d0ce27eaa648cff8e8e5c2561a88d86aecf9bb1f477388984fd7c550fd550d6\", \"s\": \"0xe648d490b4a9857ae67050c099b0d5aea7923371e301557510ff85a7f9c9241\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.staking_deposit": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cDeposit\", \"wei\": 150000000, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xbf8b8d06a6dd42266f57baa915fb774509b28402f31c5a8c73a3fb1e15bc71a2\", \"s\": \"0x3ff487c2801734f605af77e1b7fa9399d874ad569fd056db299a2c62828f7cee\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.staking_withdraw": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"cWithdraw\", \"wei\": 25000000, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb4447a294190e4132103b1dcfa6b12e5a09dc74adfce455940742b941d7f19d9\", \"s\": \"0x73e4d3d4a5f15eb82f06ebeb52d7387064276665f237948fc8d86622e1ce52ce\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.token_delegate": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"tokenDelegate\", \"validator\": \"0x2222222222222222222222222222222222222222\", \"wei\": 300000000, \"isUndelegate\": true, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xef9030de6e191c15cd334509d7fe147ee05d58b9f436188e9ae62502a385f1f8\", \"s\": \"0x1804facf3d0eb01b5e3e23c63b234f863b51a69303dff97b0f662055459d698\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.usd_class_transfer": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"usdClassTransfer\", \"amount\": \"7.5\", \"toPerp\": true, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x30398d947974e095f4d5301b7e7359d15a07a0bf8b148bb6af3fbe98bfdd7c46\", \"s\": \"0x6df6153615d4dd65404e88eb3ef81343f56d953a0a942e65476193bc82d5b19b\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.usd_class_transfer/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"usdClassTransfer\", \"amount\": \"7.5 subaccount:0x2222222222222222222222222222222222222222\", \"toPerp\": false, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xac66b490c41c6f1ab180cb018dbe96cfa87395ef1bcf75f9a105869957c87ede\", \"s\": \"0x5ff9d12e8c72c42737fc8d8785482c3fc8219ba7336c301c3576aa0cb182d5be\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.usd_transfer": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"usdSend\", \"amount\": \"1.23\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"time\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xc1d6ea39e6c63fa64a51a11fd013e553c359ed235b074b3ca5226203001d1708\", \"s\": \"0x5557572ea37df4dd1f8f6ff743836667664a903b7c0c4469d0ca7961c88ca609\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.use_big_blocks": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"evmUserModify\", \"usingBigBlocks\": true}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x2d24922b7170f73de2df13575904d2ab7bf1bc66f4c5910b7d81cd7416833f55\", \"s\": \"0x2e45e7587bc767760aefeec8d957666d45465c4c134c8fcab71eb0d9e0757b33\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.user_dex_abstraction": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userDexAbstraction\", \"user\": \"0x1111111111111111111111111111111111111111\", \"enabled\": true, \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5e4529bf1389d3f1cb24d1aa9ce005c667e1ac1ca237d3826260eea89940b6f\", \"s\": \"0x46667d4cfa1e70e798196b06b7fcabab7b88bea6659f9b81f96bd4e0b78ac0fe\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.user_set_abstraction": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"userSetAbstraction\", \"user\": \"0x2222222222222222222222222222222222222222\", \"abstraction\": \"unifiedAccount\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xc6f38766f78aaebed68ae85cfc53346a55f9a1972f05d085f2af34442dfed10d\", \"s\": \"0x23248503584f92ab089e50f6799a9dcd4629970dac95682f5b0bd91fa63838f7\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.vault_transfer": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"vaultTransfer\", \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"isDeposit\": true, \"usd\": 10500000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x7d21c7c8b553ca22219022c2745227eb33e77d1b4099d215c5c0125632dd9f4a\", \"s\": \"0x2c7ce41866d8a6e0e4e65f54d70162e00ab5eef7b4e15a2270a13c69fd374db8\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.vault_transfer/withdraw_vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"vaultTransfer\", \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"isDeposit\": false, \"usd\": 2000000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x1ae17c1d5b0f98d1b1ecc08b8a57acb660ec696b65b700358198c8df69802766\", \"s\": \"0x43cefb39881cdbcad7653039a52f2464f48fb4aa48e0a197bef03a01af5c2fe5\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.vote_risk_free_rate": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"validatorL1Stream\", \"riskFreeRate\": \"0.045\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x4a438ac0af34213f3b0e6c9aef52021e575a87679d7f9eb278e4b313f79d571b\", \"s\": \"0x741f1f64c2c87adc69abf139b738cb9418ec17a7c8c54fe36e2bacb6749e7d0b\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.withdraw": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"withdraw3\", \"amount\": \"5.67\", \"time\": 1700000000000, \"destination\": \"0x1111111111111111111111111111111111111111\", \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe294251afea112bf0b1a2c7014aa8e35e0ee79171194fa6119811e98be2ba03\", \"s\": \"0x2ecc1789f23c7f640d3cf2c22be9755694abe7b4f08984d4f49c9a5520f7cf16\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "exchange.withdraw/destination": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"withdraw3\", \"amount\": \"10\", \"time\": 1700000000000, \"destination\": \"0x2222222222222222222222222222222222222222\", \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x71f2f8823fd28047f3862e25c17c3d76f1c6d9c6302f80dbf85ce363f0089a08\", \"s\": \"0x2bab0c4754a71a609ea6aefddb46c7d4892ff11ce890bdf378d77957e6fb6082\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "modify_order": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"modify\", \"oid\": 555, \"order\": {\"a\": 0, \"b\": true, \"p\": \"96000\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x89e067b42037748bc3955857724a1d11f1b0bd7a22b253610b57852d52d32ad4\", \"s\": \"0x39f9df84b60824636ea5f795063d0c242108ad41ebc614470770ead256375807\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "modify_orders": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"batchModify\", \"modifies\": [{\"oid\": 556, \"order\": {\"a\": 0, \"b\": true, \"p\": \"96000\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}}, {\"oid\": \"0xabababababababababababababababab\", \"order\": {\"a\": 1, \"b\": true, \"p\": \"2001.2\", \"s\": \"0.75\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}}]}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x42a7cda7095154307dbbd0a626a9fde4dfc829b8cbbef036c5e34e2687f9d45a\", \"s\": \"0x60694e9c8acba0420682841bdb0180c82f727eb4fa5f1f3f6603122d88a131c2\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": 1700000020000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_limit_order": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": true, \"p\": \"1950.1\", \"s\": \"0.5\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xaa665ceaa2484183860932d68c63384d3aeb1cedc34a35217d201389c7dc5b2d\", \"s\": \"0x23a5b2e18638ac258241089b2b21809d90b3cfa3450cecb99ae982b357c44d95\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_market_order": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"98000\", \"s\": \"0.003\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x8686fbb177bbfbc2a335d05217e081b47a15952de57cc0c18915305825edb02\", \"s\": \"0x13811b42a65162a68bd63849c21edfcedbdea51ec00c55ce1baf422835634c84\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_order/limit_keywords": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"120000\", \"s\": \"0.001\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Alo\"}}, \"c\": \"0xabababababababababababababababab\"}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xe097546884c5ed924c168e396d1b499c1b89c8224660c504d8578a4af49712c\", \"s\": \"0x1644e78b279ced49e7acae3214524fcf8f18758a5ea03dbd96c2f3a609040ba0\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": 1700000030000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_order/market_positional": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": true, \"p\": \"2100.3\", \"s\": \"0.2\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb0a7939f44edfd09846a7979cd77aead959b9d718cd5b2629ede5795d226becb\", \"s\": \"0x21ed71226b0d19571bdd85851c52d7c707487c7b3b5eb035a3ab9a31c329b2f1\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/alo_and_ioc": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"95000\", \"s\": \"0.01\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Alo\"}}}, {\"a\": 1, \"b\": true, \"p\": \"1999.5\", \"s\": \"0.5\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xeb27570377a45fb575910a11743fb80cc6af0207a7ff22a48bfefd8dbe0017b0\", \"s\": \"0x3b7052d0648aba4bc67547026dcbcfa1b37f04b2e836462f79c3a43cefdce8aa\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/builder_and_expiry": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": true, \"p\": \"2000.5\", \"s\": \"0.25\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\", \"builder\": {\"b\": \"0x3333333333333333333333333333333333333333\", \"f\": 10}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb234eaa3443b97e866247e7eb6f061a9938256d518075c2208556f8265ee784e\", \"s\": \"0xe614b8d32f7c6e1aa652b1480dab3d85ae2fe3c5327b1cce2a7f3234a481385\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000060000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/limit_batch": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"95123\", \"s\": \"0.01235\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}, \"c\": \"0xabababababababababababababababab\"}, {\"a\": 1, \"b\": false, \"p\": \"2101\", \"s\": \"1.2346\", \"r\": true, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb86cfcb5a3e0e000fc86d95d1ec08da825845d401916a21e8a21cda0f7f3fcd2\", \"s\": \"0x10b5dedf933eb741bde79f477b66f828e448a38619f5de8e68adda2ba6c4c139\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/market_mixed": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"105000\", \"s\": \"0.02\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}, {\"a\": 1, \"b\": false, \"p\": \"1980.2\", \"s\": \"0.3\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}, {\"a\": 1, \"b\": true, \"p\": \"1900\", \"s\": \"0.1\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x2d031d60055a9a166b03a98dc1989b78aaf9a8408ae778577406dee6e3d6ad7e\", \"s\": \"0x2a3615ea7136bc29621d565a2c452924f077bf0b7cf2806af8cef819e1075aa5\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              },
+              {
+                "resting": {
+                  "oid": 102
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/normal_tpsl": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": true, \"p\": \"99000\", \"s\": \"0.01\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}, \"c\": \"0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"}, {\"a\": 0, \"b\": false, \"p\": \"110000\", \"s\": \"0.01\", \"r\": true, \"t\": {\"trigger\": {\"isMarket\": true, \"triggerPx\": \"110000\", \"tpsl\": \"tp\"}}}], \"grouping\": \"normalTpsl\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xf4465e36f4000717c84f2a1927c52497231016486118a7ea253f2c0cc7c0566d\", \"s\": \"0x57b05a6d607b6034f18db53761e8d2c7f2aa7bbd79a0f5fa901990d25bb35661\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              },
+              {
+                "resting": {
+                  "oid": 101
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/spot": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 10000, \"b\": true, \"p\": \"0.12346\", \"s\": \"1235\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5a56ac269ddb99cd5a4dcf9cb9a16984157c414cbbfa7404405f41eec4facc89\", \"s\": \"0x3a47665b4d53a6ccf16b1395c613e595476c15299eb5e2a29685eb88fb05d02b\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/spot_market": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 10000, \"b\": false, \"p\": \"0.11728\", \"s\": \"100\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Ioc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x48a5aaaf69aabcd2d9d590cbdee81d235e03a3439c2c6fa719d5d2b147573098\", \"s\": \"0x58f24d7bab8a1643922c545f38c50d4bf4c32ee55e1cc98692e0577451ddf201\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allMids\", \"dex\": \"\"}",
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_orders/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 0, \"b\": false, \"p\": \"101000\", \"s\": \"0.5\", \"r\": false, \"t\": {\"limit\": {\"tif\": \"Gtc\"}}}], \"grouping\": \"na\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x75dc3f1b91ddb7d2016534b8346be8c22ee7468c39e40f146569b98bee90b057\", \"s\": \"0x6d8a400a58474492d4f27e2568d2ef2266b1e6912f85f32523779bd4a33637b7\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_trigger_order": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"order\", \"orders\": [{\"a\": 1, \"b\": false, \"p\": \"2500\", \"s\": \"0.5\", \"r\": true, \"t\": {\"trigger\": {\"isMarket\": true, \"triggerPx\": \"2500\", \"tpsl\": \"tp\"}}}], \"grouping\": \"na\", \"builder\": {\"b\": \"0x3333333333333333333333333333333333333333\", \"f\": 10}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5017bc307f4b42bdbc9b40bc2476f58bf9c6caa29716c1050479ea64bd9cc30\", \"s\": \"0x4ea67e8aad4e655e6f13caf1aa82d6433ebc4221e583a3ee5a2b6fafac3c535a\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "statuses": [
+              {
+                "resting": {
+                  "oid": 100
+                }
+              }
+            ]
+          },
+          "type": "order"
+        },
+        "status": "ok"
+      }
+    },
+    "place_twap": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"twapOrder\", \"twap\": {\"a\": 0, \"b\": true, \"s\": \"0.01235\", \"r\": false, \"m\": 30, \"t\": false}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xfe9059f1d2031fd9b794c29141be8139fbe981e55a496068b4671f5a679e8cf0\", \"s\": \"0x66b6ecb9266407b11a39615057a330b0812552ed7c8cdb76f176b1bf357f7ca6\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "status": {
+              "running": {
+                "twapId": 77
+              }
+            }
+          },
+          "type": "twapOrder"
+        },
+        "status": "ok"
+      }
+    },
+    "place_twap/advanced": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"twapOrder\", \"twap\": {\"a\": 1, \"b\": false, \"s\": \"1.5\", \"r\": true, \"m\": 15, \"t\": true}, \"details\": {\"t\": {\"p\": \"1950.1\", \"a\": false}, \"s\": \"2100.5\"}}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xa5db58d081791c75afac408892d122d3ff3cea0691a3848a5d8586d3c902eb83\", \"s\": \"0x1ad0fb670490eefbe0f5ba979b7bb830b9bda37f83e48c0c3d3ce3d72db5ae0c\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000070000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"metaAndAssetCtxs\", \"dex\": \"\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "data": {
+            "status": {
+              "running": {
+                "twapId": 77
+              }
+            }
+          },
+          "type": "twapOrder"
+        },
+        "status": "ok"
+      }
+    },
+    "send_asset": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"sendAsset\", \"token\": \"USDC:0x00000000000000000000000000000000\", \"amount\": \"5.5\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"sourceDex\": \"\", \"destinationDex\": \"spot\", \"fromSubAccount\": \"\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x9222c4bf72d46d768ec0f45a7f6274bb8e0deb870c9fbf4aa9201861707ce51a\", \"s\": \"0x7b068a56cd94acd6fb4629785a628e8bd03b59d54b41f4963b747ddc83308aef\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "send_asset/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"sendAsset\", \"token\": \"USDC:0x00000000000000000000000000000000\", \"amount\": \"1\", \"destination\": \"0x1111111111111111111111111111111111111111\", \"sourceDex\": \"spot\", \"destinationDex\": \"\", \"fromSubAccount\": \"0x2222222222222222222222222222222222222222\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xfddb7d16e32d2e087f7cd03e8954fdddc68a93bc1435e30069a339e0c5b129c8\", \"s\": \"0x119ce610e2e6584a252e3375b6fd566dd2b85c48babea174b0a41b7f07ffd210\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "send_to_evm_with_data": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"sendToEvmWithData\", \"token\": \"USDC:0x00000000000000000000000000000000\", \"amount\": \"3.25\", \"sourceDex\": \"spot\", \"destinationRecipient\": \"0x2222222222222222222222222222222222222222\", \"addressEncoding\": \"hex\", \"destinationChainId\": 999, \"gasLimit\": 200000, \"data\": \"0xdeadbeef\", \"nonce\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xa76c186929540b470f2f938e59c92dedde2581a8c3ec02f4d88ebbbbb1c43fe8\", \"s\": \"0x2ab585e041077415c5efe63ec4f8f96988a437533815c2ee1f6de23d8c4bfe55\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "spot_transfer": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"spotSend\", \"destination\": \"0x2222222222222222222222222222222222222222\", \"token\": \"PURR:0x01010101010101010101010101010101\", \"amount\": \"12.345\", \"time\": 1700000000000, \"signatureChainId\": \"0x66eee\", \"hyperliquidChain\": \"Mainnet\"}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x59ee1ae2fc091d602cf156c8736e676baeb0ef0f1a7de17669fa0b1d6dbc730\", \"s\": \"0x6395a5902144f3fbaa930b3eacb3daaeb026fadd6656949f96c96f7766e5335d\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "update_isolated_margin": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"updateIsolatedMargin\", \"asset\": 1, \"isBuy\": true, \"ntli\": 12500000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x2b51fc995e9e2cf9b08b7673f6ad0d4da8d6a41a14c951624b429a4bcee14f01\", \"s\": \"0x784fe1341871bdd8afb3aefe5dac1b4ee3eee1fc6a91888367f72f5ceba39c32\", \"v\": 27}, \"vaultAddress\": null, \"expiresAfter\": 1700000050000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "update_isolated_margin/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"updateIsolatedMargin\", \"asset\": 0, \"isBuy\": true, \"ntli\": -3000000}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x5e554cacb9ae1131e9d6a2771be9d3a024a8a09ef24eb5675fd38744fd23a6a4\", \"s\": \"0x40cf3fb953a81c336162c4915c6c49222d8e6d9fc478d6a969ab7f6e75dbd319\", \"v\": 28}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "update_leverage/cross": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"updateLeverage\", \"asset\": 0, \"isCross\": true, \"leverage\": 20}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0xb2d62ef935ed7582a43cf59464371b82e2bc68fccde103c5ce143fa4ed772a8b\", \"s\": \"0x3dc979846cdae0205a79b53a4f18ea47270edfde8a20977d2c341e8ed3ac5539\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "update_leverage/isolated_expiry": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"updateLeverage\", \"asset\": 1, \"isCross\": false, \"leverage\": 5}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x1fa168558f7a1393f3ec5d434e47a10fe6a9732757b7e29d98fa3521c438295\", \"s\": \"0xd11b1764f7516bd9fd178c9ac65e4d8a0b4b05db89aa15f7d1e4d82c6e6b0e9\", \"v\": 28}, \"vaultAddress\": null, \"expiresAfter\": 1700000040000}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    },
+    "update_leverage/vault": {
+      "exchange": [
+        {
+          "body": "{\"action\": {\"type\": \"updateLeverage\", \"asset\": 1, \"isCross\": true, \"leverage\": 3}, \"nonce\": 1700000000000, \"signature\": {\"r\": \"0x3390cabae1b1ef10ece2b32ec6a12ce6fe2aca85b7dba74bb9197da840fbf651\", \"s\": \"0x23df611b7f48ac376ea6f4bad11507b86164b3dbe37589e1fc5fd65da747652a\", \"v\": 27}, \"vaultAddress\": \"0x2222222222222222222222222222222222222222\", \"expiresAfter\": null}",
+          "content_type": "application/json"
+        }
+      ],
+      "info": [
+        "{\"type\": \"allPerpMetas\"}",
+        "{\"type\": \"perpDexs\"}",
+        "{\"type\": \"spotMeta\"}"
+      ],
+      "result": {
+        "response": {
+          "type": "default"
+        },
+        "status": "ok"
+      }
+    }
+  }
+}
