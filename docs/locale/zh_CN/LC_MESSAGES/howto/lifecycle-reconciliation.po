@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:31+0900\n"
+"POT-Creation-Date: 2026-12-21 14:10+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,19 +18,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../howto/lifecycle-reconciliation.rst:2 cffe1b0c94a94d39a626d6390cbcd3cb
+#: ../../howto/lifecycle-reconciliation.rst:2 7cf2591b607740c7b05e4a0f94002a3f
 msgid "Lifecycle, errors, and reconciliation"
 msgstr "生命周期、错误与核对"
 
-#: ../../howto/lifecycle-reconciliation.rst:5 c3126f99925d4b80b2766c2320030ee9
+#: ../../howto/lifecycle-reconciliation.rst:5 ff61c9357f2445f8a97de19b285de16b
 msgid "Session ownership"
 msgstr "会话所有权"
 
-#: ../../howto/lifecycle-reconciliation.rst:7 59f04d5753fd4f0b9d3c7092937902db
+#: ../../howto/lifecycle-reconciliation.rst:7 6e67370b1c904dea9c4ca006ea52ca40
 msgid "Use an async context manager whenever practical:"
 msgstr "在可行时使用异步上下文管理器："
 
-#: ../../howto/lifecycle-reconciliation.rst:14 00b2ee7ae0c340c8bc8182cbcdbc593f
+#: ../../howto/lifecycle-reconciliation.rst:14 5b17537b26274ba8bc1b5e89dda9eb03
 msgid ""
 "``open()`` lazily opens internally managed resources. ``close()`` is "
 "idempotent. An internally created ``aiohttp.ClientSession`` is owned and "
@@ -41,11 +41,11 @@ msgstr ""
 "``open()`` 会延迟打开内部管理的资源。``close()`` 是幂等的。内部创建的 ``aiohttp.ClientSession`` "
 "由客户端拥有并关闭。提供的会话仅供借用，仍由调用方负责。已关闭的传输无法重新打开；请改为创建新的客户端。"
 
-#: ../../howto/lifecycle-reconciliation.rst:20 b6d8887dbb3845f9a20f3841430d38d3
+#: ../../howto/lifecycle-reconciliation.rst:20 9a0d32f12a4446a8a96113099f7817cd
 msgid "Failure classes"
 msgstr "失败类别"
 
-#: ../../howto/lifecycle-reconciliation.rst:22 066422e47b464627b2e2bcac5fcbe1dc
+#: ../../howto/lifecycle-reconciliation.rst:22 1d44b48a7827422bacc7a534d32aeb08
 msgid ""
 "``HyperliquidError`` is the package base exception. ``HttpError`` "
 "represents a request failure or non-success HTTP status and exposes "
@@ -55,7 +55,7 @@ msgstr ""
 "``HyperliquidError`` 是包的基异常。``HttpError`` 表示请求失败或非成功 HTTP 状态，并在可用时暴露 "
 "``status``。``ProtocolError`` 表示响应不符合预期的 JSON 结构。"
 
-#: ../../howto/lifecycle-reconciliation.rst:27 922d10d13703481d818f02433ff69f4d
+#: ../../howto/lifecycle-reconciliation.rst:27 bce086325d4740788c247919737dbb7d
 #, python-brace-format
 msgid ""
 "``ValueError`` is used for rejected local inputs such as unknown coins, "
@@ -68,11 +68,11 @@ msgstr ""
 "值。Exchange 级拒绝会以类型化 ``{\"status\": \"err\", \"response\": ...}`` "
 "值返回，必须显式检查。"
 
-#: ../../howto/lifecycle-reconciliation.rst:33 0ea8ee1543f2439c9bc01bc5ee63ed80
+#: ../../howto/lifecycle-reconciliation.rst:33 f99e3e3479e64c76a8277069bf687d88
 msgid "Signed actions are not retried"
 msgstr "不会重试签名操作"
 
-#: ../../howto/lifecycle-reconciliation.rst:35 fcccd41d59bc4d28b79a6e8fb8b7f557
+#: ../../howto/lifecycle-reconciliation.rst:35 b1e9b93ca7a14685add9521936b81e9a
 msgid ""
 "The SDK never automatically retries a signed action. If a timeout, HTTP "
 "error, or malformed response occurs after submission may have happened, "
@@ -83,7 +83,7 @@ msgstr ""
 "错误或格式错误的响应，``IndeterminateActionError`` 会携带已签名的 ``action_type`` 和 "
 "``nonce``。这并不能证明 Exchange 已拒绝该操作。"
 
-#: ../../howto/lifecycle-reconciliation.rst:40 d06b3bdc164842fd883d759ef12e0aa8
+#: ../../howto/lifecycle-reconciliation.rst:40 909b87c6463b41d98a2fdcbcaff02dda
 msgid ""
 "Its ``phase`` attribute narrows the outcome without changing the "
 "exception type. ``TransportPhase.CONNECT`` means no connection was made "
@@ -108,29 +108,29 @@ msgstr ""
 "KiB）。原始异常仍保留在 ``__context__`` 中。超时以原生 ``TimeoutError`` 抛给 Info 调用方，不带 "
 "phase；只有 ``IndeterminateActionError`` 会把超时映射为 phase。"
 
-#: ../../howto/lifecycle-reconciliation.rst:54 277c83b4f47f4356998efcce03bf2d02
+#: ../../howto/lifecycle-reconciliation.rst:54 ecf4bb49194c4f308f9cc9a948be23c8
 msgid "Reconcile before replacement"
 msgstr "替换前先核对"
 
-#: ../../howto/lifecycle-reconciliation.rst:56 9ac21d993f72466db5183ed018f0dea3
+#: ../../howto/lifecycle-reconciliation.rst:56 c5fb0dabc2044705ac48b58969029b7d
 msgid "After an indeterminate result:"
 msgstr "出现不确定结果后："
 
-#: ../../howto/lifecycle-reconciliation.rst:58 8c3ab8ff326541ca99792420ae138a0f
+#: ../../howto/lifecycle-reconciliation.rst:58 78ba82db32c6425ea1712051c5cb733b
 msgid "Stop automatic replacement for that intent."
 msgstr "停止对此意图的自动替换。"
 
-#: ../../howto/lifecycle-reconciliation.rst:59 5c4e2b2de2d44e9eaac62bf29d361afc
+#: ../../howto/lifecycle-reconciliation.rst:59 8b1ba94b6ee0411e8eeaf11f163755b2
 msgid ""
 "Record the action type, nonce, intended execution address, and client "
 "order ID without logging the private key or signature."
 msgstr "记录操作类型、nonce、预期执行地址和客户端订单 ID，但不要记录私钥或签名。"
 
-#: ../../howto/lifecycle-reconciliation.rst:61 c8a8f3eae50441acb31b110d7e5836dc
+#: ../../howto/lifecycle-reconciliation.rst:61 de8d880c04274cce978b076824e68015
 msgid "Query an independently trusted Info endpoint."
 msgstr "查询独立可信的 Info 端点。"
 
-#: ../../howto/lifecycle-reconciliation.rst:62 4dfa27b7b21243248f24235a1753308c
+#: ../../howto/lifecycle-reconciliation.rst:62 8736566253c741d595770332f9a55f94
 msgid ""
 "For orders, inspect ``order_status()``, ``open_orders()``, "
 "``user_fills()``, or ``historical_orders()`` using the execution address."
@@ -138,23 +138,23 @@ msgstr ""
 "对于订单，请使用执行地址检查 ``order_status()``、``open_orders()``、``user_fills()`` 或 "
 "``historical_orders()``。"
 
-#: ../../howto/lifecycle-reconciliation.rst:64 3e8eb85727d74ec6a81c75d5114ff882
+#: ../../howto/lifecycle-reconciliation.rst:64 6fe5ae08aa12480da504504547a0e01a
 msgid ""
 "For transfers or administrative actions, inspect the corresponding "
 "balance, ledger, role, vault, staking, or abstraction state."
 msgstr "对于转账或管理操作，请检查相应的余额、账本、角色、vault、质押或抽象状态。"
 
-#: ../../howto/lifecycle-reconciliation.rst:66 3130047c124a40279df799632818864f
+#: ../../howto/lifecycle-reconciliation.rst:66 604a62b8bed34813930b3899ed20121b
 msgid ""
 "Submit a replacement only after application policy determines the "
 "original did not take effect."
 msgstr "仅在应用策略确认原操作未生效后，才提交替换操作。"
 
-#: ../../howto/lifecycle-reconciliation.rst:70 290982549c604aea8949d5fcb01eec27
+#: ../../howto/lifecycle-reconciliation.rst:70 01af9ba1e0f44d4fbbe5961b2ede4d2f
 msgid "Nonce ownership"
 msgstr "Nonce 所有权"
 
-#: ../../howto/lifecycle-reconciliation.rst:72 68c66658dc29431b972a99348578fd63
+#: ../../howto/lifecycle-reconciliation.rst:72 071c3c11512d44e28cb74bcbe84686c3
 msgid ""
 "Nonce monotonicity is local to one ``ExchangeClient``. Keep one live "
 "Exchange owner per API-wallet private key. If processes share a key, the "
@@ -164,7 +164,7 @@ msgstr ""
 "Nonce 单调性仅限于一个 ``ExchangeClient``。每个 API wallet 私钥应只保留一个存活的 Exchange "
 "所有者。若多个进程共享同一密钥，应用必须将提交串行化并跨进程协调 nonce；SDK 不是分布式 nonce 服务。"
 
-#: ../../howto/lifecycle-reconciliation.rst:77 198546349e2f4f41b4c96f2155520182
+#: ../../howto/lifecycle-reconciliation.rst:77 7e2d8aa4e7824641a5e30aa7a30ca9c2
 msgid ""
 "To record an attempt before it is signed, split the write in two. "
 "``prepare_orders()``, ``prepare_cancels()``, "
@@ -173,36 +173,37 @@ msgid ""
 "``PreparedAction`` without signing or sending it. "
 "``send_prepared(prepared, nonce=..., expires_after=...)`` then signs the "
 "action with your nonce and makes exactly one HTTP request, with no "
-"metadata read and no rounding. The nonce must be a millisecond value "
-"inside the venue window (now minus 2 days to now plus 1 day), and the "
-"sending client must be on the network and vault or sub-account the action"
-" was prepared for; otherwise ``ValueError`` is raised before signing. Use"
-" ``exchange.next_nonce()`` to take a nonce from the client's own "
-"sequence; after a successful signing, the client's later nonces stay "
-"above the one you passed. Resending a prepared action with the same nonce"
-" is a safe retry; with a new nonce it is a new action."
+"metadata read and no rounding. The nonce must be an ``int`` holding a "
+"millisecond value inside the venue window (now minus 2 days to now plus 1"
+" day), and the sending client must be on the network, vault or sub-"
+"account, and account the action was prepared for; otherwise "
+"``ValueError`` is raised before signing, or ``TypeError`` when the nonce "
+"is not an ``int``. Use ``exchange.next_nonce()`` to take a nonce from the"
+" client's own sequence; after a successful signing, the client's later "
+"nonces stay above the one you passed. Resending a prepared action with "
+"the same nonce is a safe retry; with a new nonce it is a new action."
 msgstr ""
 "如需在签名前记录一次尝试，可将写操作拆成两步。``prepare_orders()``、``prepare_cancels()``、``prepare_cancels_by_cloid()``"
 " 和 ``prepare_update_leverage()`` 负责解析资产、取整，并可能读取元数据或中间价；它们返回 "
 "``PreparedAction``，既不签名也不发送。随后 ``send_prepared(prepared, nonce=..., "
 "expires_after=...)`` 使用你提供的 nonce 签名，并且只发出一次 HTTP 请求，不读取元数据、不取整。nonce "
-"必须是交易所时间窗口内（当前时间减 2 天到当前时间加 1 天）的毫秒值，发送方客户端必须与准备该动作时的网络和 vault "
-"或子账户一致；否则会在签名前抛出 ``ValueError``。可用 ``exchange.next_nonce()`` 从客户端自身的序列中取 "
+"必须是 ``int`` 类型，取值为交易所时间窗口内（当前时间减 2 天到当前时间加 1 天）的毫秒值；发送方客户端必须与准备该动作时的网络、vault "
+"或子账户以及账户一致；否则会在签名前抛出 ``ValueError``，nonce 不是 ``int`` 时则抛出 ``TypeError``。可用 ``exchange.next_nonce()`` 从客户端自身的序列中取 "
 "nonce；签名成功后，该客户端之后的 nonce 会始终大于你传入的值。用同一个 nonce 重发预备动作是安全的重试；换一个新 nonce "
 "重发则是一个新动作。"
 
-#: ../../howto/lifecycle-reconciliation.rst:91 ae61994197bb4dbeb40b0e96b49da7b9
+#: ../../howto/lifecycle-reconciliation.rst:92 b052a4664dfb4adb83f67a09c1bcc916
 msgid ""
 "Cancellation itself can also become indeterminate. Use a ``Cloid`` where "
 "possible, verify final order state, and do not infer cancellation merely "
 "from a local exception."
 msgstr "取消操作本身也可能变得不确定。请尽可能使用 ``Cloid``，验证最终订单状态，且不要仅凭本地异常推断订单已取消。"
 
-#: ../../howto/lifecycle-reconciliation.rst:96 df34df9509d94d6db52b7b27c049db45
+#: ../../howto/lifecycle-reconciliation.rst:97 d669103ccf03497cbffc9f179195caec
 msgid "Recording requests"
 msgstr "记录请求"
 
-#: ../../howto/lifecycle-reconciliation.rst:98 172afd8b3ffe4a2babffe157fc8505b7
+#: ../../howto/lifecycle-reconciliation.rst:99 503ad97f88554257a32d600d967d7032
 msgid ""
 "Set ``wire_hook`` on ``AsyncHyperliquid`` or ``InfoClient`` to a plain "
 "function to receive a ``WireRequest`` with each serialized request body "
@@ -222,3 +223,4 @@ msgstr ""
 "``HttpError.body`` 所携带的、已缓冲的至多 64 KiB 数据。hook 抛出的 ``Exception`` "
 "会被记录日志并丢弃，``CancelledError`` 等 ``BaseException`` 会继续向上抛出，异步函数会被以 "
 "``TypeError`` 拒绝。已签名的请求体包含签名，但绝不包含私钥；请像对待其他已签名请求一样谨慎保存录制内容。"
+

@@ -1238,7 +1238,7 @@ async def test_send_prepared_with_cold_metadata_makes_one_request_and_no_roundin
         "grouping": "na",
     }
     prepared = PreparedAction[PlaceOrderResponse](
-        deepcopy(action), "order", Network.MAINNET, None
+        deepcopy(action), "order", Network.MAINNET, None, ADDRESS
     )
     assert client.info._metadata is None
 
@@ -1343,6 +1343,74 @@ async def test_send_prepared_refuses_a_client_it_was_not_prepared_for(
 
     assert transport.requests == []
     assert sender.exchange.next_nonce() == NONCE
+
+
+OTHER_ADDRESS = "0x4444444444444444444444444444444444444444"
+
+
+def build_client_for(
+    transport: RecordingTransport, account_address: str, signing_key: str
+) -> AsyncHyperliquid:
+    """Like ``build_client``, for another account or signing key."""
+    client = AsyncHyperliquid(account_address, signing_key)
+    client._transport = cast(_HttpTransport, transport)
+    client._info = cast(InfoClient, StubInfo())
+    client.exchange._transport = cast(_HttpTransport, transport)
+    return client
+
+
+@pytest.mark.usefixtures("fixed_clock")
+async def test_every_prepare_method_records_the_account() -> None:
+    """Each prepared action names the account of the client that built it."""
+    client = build_client_for(
+        RecordingTransport(DEFAULT_RESPONSE), OTHER_ADDRESS, "0x" + "11" * 32
+    )
+    prepared = (
+        await client.prepare_orders((order_request("BTC", True, 0.01, 100_000),)),
+        await client.prepare_cancels((CancelOrder("BTC", 1),)),
+        await client.prepare_cancels_by_cloid(
+            (CancelByCloid("BTC", Cloid("0x" + "ab" * 16)),)
+        ),
+        await client.prepare_update_leverage("BTC", 3),
+    )
+
+    assert {action.account_address for action in prepared} == {OTHER_ADDRESS}
+
+
+@pytest.mark.usefixtures("fixed_clock")
+async def test_send_prepared_refuses_another_account_before_signing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Same network, no vault, different account: refused, nothing signed."""
+    preparer = build_client(RecordingTransport(DEFAULT_RESPONSE))
+    prepared = await preparer.prepare_update_leverage("BTC", 3)
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    sender = build_client_for(transport, OTHER_ADDRESS, "0x" + "11" * 32)
+    assert sender.exchange._network is preparer.exchange._network
+    assert sender.exchange._vault_address is None
+
+    def no_signing(*args: object, **kwargs: object) -> None:
+        raise AssertionError("signed an action for another account")
+
+    monkeypatch.setattr(exchange_module, "sign_exchange_action", no_signing)
+    with pytest.raises(ValueError, match="different account"):
+        await sender.send_prepared(prepared, nonce=NONCE + 5)
+
+    assert transport.requests == []
+    assert sender.exchange.next_nonce() == NONCE
+
+
+@pytest.mark.usefixtures("fixed_clock")
+async def test_send_prepared_accepts_the_same_account_with_another_key() -> None:
+    """The binding is to the account, so an agent key of it may send."""
+    preparer = build_client(RecordingTransport(DEFAULT_RESPONSE))
+    prepared = await preparer.prepare_update_leverage("BTC", 3)
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    sender = build_client_for(transport, ADDRESS, "0x" + "22" * 32)
+
+    await sender.send_prepared(prepared, nonce=NONCE)
+
+    assert transport.requests[0][1]["nonce"] == NONCE
 
 
 @pytest.mark.usefixtures("fixed_clock")

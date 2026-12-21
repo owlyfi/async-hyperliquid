@@ -125,10 +125,13 @@ class PreparedAction[R: ActionResponse]:
 
     ``action`` is the JSON object that is signed and sent; treat it as
     read-only. ``response_type`` is the acknowledgement type the Exchange
-    answers with. ``network`` and ``vault_address`` record the client that
-    prepared it: asset IDs are only valid on that network, and the order is
-    meant for that account, so ``send_prepared`` refuses a client whose
-    network or vault/sub-account address differs.
+    answers with. ``network``, ``vault_address`` and ``account_address``
+    record the client that prepared it: asset IDs are only valid on that
+    network, and the action is meant for that account and vault/sub-account,
+    so ``send_prepared`` refuses, before signing, a client whose network,
+    vault/sub-account address or account address differs. The account
+    address is the account the client acts for, not the signing key, so a
+    client of the same account with another agent key may send it.
 
     Resending the same prepared action with the same nonce is a safe retry:
     the signed bytes are identical and the venue rejects a duplicate nonce.
@@ -139,6 +142,19 @@ class PreparedAction[R: ActionResponse]:
     response_type: ResponseType
     network: Network
     vault_address: str | None
+    account_address: str
+
+
+def _bind[R: ActionResponse](
+    action: ExchangeAction, response_type: ResponseType, owner: "ExchangeClient"
+) -> PreparedAction[R]:
+    return PreparedAction(
+        action,
+        response_type,
+        owner._network,
+        owner._vault_address,
+        owner._account_address,
+    )
 
 
 def _order_action(
@@ -146,8 +162,7 @@ def _order_action(
     grouping: OrderGrouping,
     builder: Builder | None,
     *,
-    network: Network,
-    vault_address: str | None,
+    owner: "ExchangeClient",
 ) -> PreparedAction[PlaceOrderResponse]:
     encoded = list(orders)
     if not encoded:
@@ -161,15 +176,11 @@ def _order_action(
         action["builder"] = EncodedBuilder(
             b=builder.address.lower(), f=builder.fee_tenths_bps
         )
-    return PreparedAction(action, "order", network, vault_address)
+    return _bind(action, "order", owner)
 
 
 def _cancel_action(
-    cancels: Sequence[EncodedCancel],
-    *,
-    fast: bool,
-    network: Network,
-    vault_address: str | None,
+    cancels: Sequence[EncodedCancel], *, fast: bool, owner: "ExchangeClient"
 ) -> PreparedAction[CancelOrderResponse]:
     encoded = list(cancels)
     if not encoded:
@@ -178,15 +189,11 @@ def _cancel_action(
     if fast:
         # Hyperliquid rejects actions hashed with f=false, so only send f=true.
         action["f"] = True
-    return PreparedAction(action, "cancel", network, vault_address)
+    return _bind(action, "cancel", owner)
 
 
 def _cancel_by_cloid_action(
-    cancels: Sequence[EncodedCancelByCloid],
-    *,
-    fast: bool,
-    network: Network,
-    vault_address: str | None,
+    cancels: Sequence[EncodedCancelByCloid], *, fast: bool, owner: "ExchangeClient"
 ) -> PreparedAction[CancelOrderResponse]:
     encoded = list(cancels)
     if not encoded:
@@ -194,21 +201,16 @@ def _cancel_by_cloid_action(
     action = CancelByCloidAction(type="cancelByCloid", cancels=encoded)
     if fast:
         action["f"] = True
-    return PreparedAction(action, "cancel", network, vault_address)
+    return _bind(action, "cancel", owner)
 
 
 def _update_leverage_action(
-    asset: int,
-    leverage: int,
-    *,
-    is_cross: bool,
-    network: Network,
-    vault_address: str | None,
+    asset: int, leverage: int, *, is_cross: bool, owner: "ExchangeClient"
 ) -> PreparedAction[DefaultActionResponse]:
     action = UpdateLeverageAction(
         type="updateLeverage", asset=asset, isCross=is_cross, leverage=leverage
     )
-    return PreparedAction(action, "default", network, vault_address)
+    return _bind(action, "default", owner)
 
 
 def _failure_phase(
@@ -311,6 +313,8 @@ class ExchangeClient:
         self._last_nonce = max(time_ns() // 1_000_000, self._last_nonce + 1)
         return self._last_nonce
 
+    # _submit_orders and _submit_cancels are kept because tests call and patch
+    # them; place_orders and cancel_orders still go through them.
     async def _submit_orders(
         self,
         orders: Sequence[EncodedOrder],
@@ -320,13 +324,7 @@ class ExchangeClient:
         expires_after: int | None = None,
     ) -> PlaceOrderResponse:
         return await self._submit_prepared(
-            _order_action(
-                orders,
-                grouping,
-                builder,
-                network=self._network,
-                vault_address=self._vault_address,
-            ),
+            _order_action(orders, grouping, builder, owner=self),
             expires_after=expires_after,
         )
 
@@ -338,24 +336,15 @@ class ExchangeClient:
         expires_after: int | None = None,
     ) -> CancelOrderResponse:
         return await self._submit_prepared(
-            _cancel_action(
-                cancels,
-                fast=fast,
-                network=self._network,
-                vault_address=self._vault_address,
-            ),
-            expires_after=expires_after,
+            _cancel_action(cancels, fast=fast, owner=self), expires_after=expires_after
         )
 
     async def _submit_prepared[R: ActionResponse](
         self, prepared: PreparedAction[R], *, expires_after: int | None = None
     ) -> R:
         """Sign and send an action built for this client with a clock nonce."""
-        response = await self._sign_and_post(
-            prepared.action,
-            prepared.response_type,
-            nonce=None,
-            expires_after=expires_after,
+        response = await self._submit_action(
+            prepared.action, prepared.response_type, expires_after=expires_after
         )
         return cast(R, response)
 
@@ -451,6 +440,16 @@ class ExchangeClient:
         nonce: int | None = None,
     ) -> DefaultActionResponse: ...
 
+    @overload
+    async def _submit_action(
+        self,
+        action: ExchangeAction,
+        expected_type: ResponseType,
+        *,
+        expires_after: int | None = None,
+        nonce: int | None = None,
+    ) -> ActionResponse: ...
+
     async def _submit_action(
         self,
         action: ExchangeAction,
@@ -459,19 +458,7 @@ class ExchangeClient:
         expires_after: int | None = None,
         nonce: int | None = None,
     ) -> ActionResponse:
-        return await self._sign_and_post(
-            action, expected_type, nonce=nonce, expires_after=expires_after
-        )
-
-    async def _sign_and_post(
-        self,
-        action: ExchangeAction,
-        expected_type: ResponseType,
-        *,
-        nonce: int | None,
-        expires_after: int | None,
-    ) -> ActionResponse:
-        """Sign an L1 action and post it: the one send path for every L1 write.
+        """Sign an L1 action and post it: every L1 write passes through here.
 
         With ``nonce=None`` the nonce is taken from this client's clock
         sequence here, after any metadata the caller read. Once signing
@@ -516,9 +503,9 @@ class ExchangeClient:
         posted exactly as prepared. Before signing, ``nonce`` must be an int in
         ``[0, 2**64)`` inside the venue window ``(now - 2 days, now + 1 day)``
         in milliseconds, and ``prepared`` must come from a client on the same
-        network and vault/sub-account address; otherwise ``ValueError`` (or
-        ``TypeError`` for a non-int nonce) is raised and nothing is sent. Once
-        signing succeeds, later ``next_nonce()`` values from this client stay
+        network, vault/sub-account address and account address; otherwise
+        ``ValueError`` (or ``TypeError`` for a non-int nonce) is raised and
+        nothing is signed or sent. Once signing succeeds, later ``next_nonce()`` values from this client stay
         above ``nonce``. Failures after signing raise
         ``IndeterminateActionError`` like every other signed action; see its
         ``phase`` for whether the request was written. Resending with the
@@ -534,11 +521,13 @@ class ExchangeClient:
             raise ValueError(
                 "prepared action belongs to a different vault or sub-account"
             )
-        response = await self._sign_and_post(
+        if prepared.account_address != self._account_address:
+            raise ValueError("prepared action belongs to a different account")
+        response = await self._submit_action(
             prepared.action,
             prepared.response_type,
-            nonce=nonce,
             expires_after=expires_after,
+            nonce=nonce,
         )
         return cast(R, response)
 

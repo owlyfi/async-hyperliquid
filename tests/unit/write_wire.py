@@ -755,6 +755,93 @@ FAILURES: dict[str, tuple[str, Call]] = {
     ),
 }
 
+# Inputs a v1.3.0 caller can pass that fail before anything is signed. Each
+# records the exception, every request sent and the client's last nonce, so a
+# change that moves a check after a metadata read or a nonce draw shows up.
+INVALID_INPUTS: dict[str, Call] = {
+    "place_orders/empty": lambda c: c.place_orders(()),
+    "place_orders/mixed_spot_and_perp": lambda c: c.place_orders(
+        (limit("BTC", True, 0.01, 95_000), limit("PURR/USDC", True, 10, 0.12))
+    ),
+    "place_orders/normal_tpsl_single": lambda c: c.place_orders(
+        (limit("BTC", True, 0.01, 95_000),), grouping=OrderGrouping.NORMAL_TPSL
+    ),
+    "place_orders/negative_price": lambda c: c.place_orders(
+        (limit("BTC", True, 0.01, -1),)
+    ),
+    "place_orders/bad_slippage": lambda c: c.place_orders(
+        (market("BTC", True, 0.01, slippage=1.5),)
+    ),
+    "place_orders/builder_fee_too_high": lambda c: c.place_orders(
+        (limit("BTC", True, 0.01, 95_000),), builder=Builder(BUILDER.address, 1_000)
+    ),
+    "place_orders/unknown_coin": lambda c: c.place_orders(
+        (limit("NOPE", True, 0.01, 1),)
+    ),
+    "place_limit_order/market": lambda c: c.place_limit_order(
+        market("BTC", True, 0.01)
+    ),
+    "place_trigger_order/limit": lambda c: c.place_trigger_order(
+        limit("BTC", True, 0.01, 95_000)
+    ),
+    "place_market_order/limit": lambda c: c.place_market_order(
+        limit("BTC", True, 0.01, 95_000)
+    ),
+    "cancel_orders/empty": lambda c: c.cancel_orders(()),
+    "cancel_orders/unknown_coin": lambda c: c.cancel_orders((CancelOrder("NOPE", 1),)),
+    "cancel_orders_by_cloid/empty": lambda c: c.cancel_orders_by_cloid(()),
+    "cancel_orders_by_cloid/unknown_coin": lambda c: c.cancel_orders_by_cloid(
+        (CancelByCloid("NOPE", CLOID_A),)
+    ),
+    "update_leverage/zero": lambda c: c.update_leverage("BTC", 0),
+    "update_leverage/negative": lambda c: c.update_leverage("BTC", -3),
+    "update_leverage/unknown_coin": lambda c: c.update_leverage("NOPE", 3),
+    "modify_orders/empty": lambda c: c.modify_orders(()),
+    "modify_order/negative_oid": lambda c: c.modify_order(
+        modify(-1, "BTC", 0.01, 95_000)
+    ),
+    "place_twap/zero_minutes": lambda c: c.place_twap("BTC", True, 0.01, 0),
+    "exchange.schedule_cancel/negative": lambda c: c.exchange.schedule_cancel(-1),
+    "exchange.noop/negative_nonce": lambda c: c.exchange.noop(-1),
+}
+
+
+async def _invalid_input_step(client: AsyncHyperliquid, name: str) -> JsonValue:
+    """Run one invalid input inside a sequence and describe what it raised."""
+    try:
+        await INVALID_INPUTS[name](client)
+    except Exception as exc:  # noqa: BLE001 - the subject under test
+        return describe_exception(exc)
+    raise AssertionError(f"invalid input {name} did not raise")
+
+
+# Several writes on one client, in order. With the clock fixed, each nonce is
+# the previous one plus one, so the recorded Exchange bodies show exactly when
+# each write drew its nonce, including after an explicit nonce and after an
+# input that fails before signing.
+SEQUENCES: dict[str, tuple[bool, tuple[Call, ...]]] = {
+    name: (
+        vault,
+        (
+            lambda c: c.place_orders((limit("BTC", True, 0.01, 95_000),)),
+            lambda c: c.cancel_orders((CancelOrder("BTC", 100),)),
+            lambda c: _invalid_input_step(c, "place_orders/mixed_spot_and_perp"),
+            lambda c: c.cancel_orders_by_cloid((CancelByCloid("ETH", CLOID_A),)),
+            lambda c: _invalid_input_step(c, "update_leverage/zero"),
+            lambda c: c.update_leverage("ETH", 4, is_cross=False),
+            lambda c: c.place_orders((market("ETH", False, 0.5),)),
+            lambda c: c.exchange.noop(1_700_000_000_000 + 50),
+            lambda c: c.place_orders((limit("BTC", False, 0.02, 96_000),)),
+            lambda c: c.modify_order(modify(100, "BTC", 0.02, 95_500)),
+            lambda c: c.exchange.usd_transfer(1, VAULT_ADDRESS),
+            lambda c: c.cancel_order(CancelOrder("BTC", 101), fast=True),
+            lambda c: c.exchange.schedule_cancel(),
+        ),
+    )
+    for name, vault in (("sequence", False), ("sequence/vault", True))
+}
+
+
 # Short enough to keep the suite fast, long enough for local metadata reads.
 FAILURE_TIMEOUT = ClientTimeout(total=3, connect=1, sock_read=0.5)
 
@@ -858,6 +945,66 @@ async def run_failure(name: str) -> tuple[BaseException, JsonObject]:
     raise AssertionError(f"failure scenario {name} did not raise")
 
 
+async def run_invalid_input(name: str) -> JsonObject:
+    """Run one invalid input; return the exception, requests and last nonce."""
+    venue = FakeVenue()
+    restore = fix_clock()
+    try:
+        async with serve(venue) as server:
+            async with build_client(server) as client:
+                exception = await _invalid_input_step(client, name)
+                last_nonce = client.exchange._last_nonce
+    finally:
+        restore()
+    record = request_record(venue.requests)
+    record["exception"] = exception
+    record["last_nonce"] = last_nonce
+    return record
+
+
+async def run_sequence(name: str) -> JsonObject:
+    """Run one sequence on one client; return its requests and results."""
+    vault, steps = SEQUENCES[name]
+    venue = FakeVenue()
+    restore = fix_clock()
+    results: list[JsonValue] = []
+    try:
+        async with serve(venue) as server:
+            async with build_client(server, vault=vault) as client:
+                for step in steps:
+                    results.append(cast(JsonValue, await step(client)))
+                last_nonce = client.exchange._last_nonce
+    finally:
+        restore()
+    record = request_record(venue.requests)
+    record["results"] = results
+    record["last_nonce"] = last_nonce
+    return record
+
+
+async def count_submit_action_calls(name: str) -> int:
+    """Run one success scenario and count calls to ``_submit_action``.
+
+    ``_submit_action`` is the private funnel every L1 write passed through in
+    v1.3.0; tests and instrumentation patch it to intercept those writes.
+    """
+    owner = exchange_module.ExchangeClient
+    original = owner.__dict__["_submit_action"]
+    calls = 0
+
+    async def counting(*args: object, **kwargs: object) -> object:
+        nonlocal calls
+        calls += 1
+        return await original(*args, **kwargs)
+
+    setattr(owner, "_submit_action", counting)  # noqa: B010
+    try:
+        await run_scenario(name)
+    finally:
+        setattr(owner, "_submit_action", original)  # noqa: B010
+    return calls
+
+
 async def capture() -> JsonObject:
     """Run every scenario and return the baseline document."""
     success: JsonObject = {}
@@ -870,7 +1017,22 @@ async def capture() -> JsonObject:
             "exception": describe_exception(exc),
             "exchange_requests": len(cast(list[JsonValue], requests["exchange"])),
         }
-    return {"success": success, "failures": failures}
+    invalid: JsonObject = {}
+    for name in INVALID_INPUTS:
+        invalid[name] = await run_invalid_input(name)
+    sequences: JsonObject = {}
+    for name in SEQUENCES:
+        sequences[name] = await run_sequence(name)
+    submit_action_calls: JsonObject = {}
+    for name in SCENARIOS:
+        submit_action_calls[name] = await count_submit_action_calls(name)
+    return {
+        "success": success,
+        "failures": failures,
+        "invalid_inputs": invalid,
+        "sequences": sequences,
+        "submit_action_calls": submit_action_calls,
+    }
 
 
 def main() -> None:

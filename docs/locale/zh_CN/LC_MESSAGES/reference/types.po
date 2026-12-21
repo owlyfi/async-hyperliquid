@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:31+0900\n"
+"POT-Creation-Date: 2026-12-21 14:10+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,53 +18,53 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/types.rst:2 c2e99dfe3b104bdc9b16304c06a7dc3d
+#: ../../reference/types.rst:2 c8119340dbfc45198b9eceae60fd3e82
 msgid "Commands, enums, and exported types"
 msgstr "命令、枚举和导出的类型"
 
-#: ../../reference/types.rst:5 5b03b392e1fb45e38493ea7dd3bc97d3
+#: ../../reference/types.rst:5 39625b2e6b394ec7a240e499a6ef3259
 msgid "Enums and identifiers"
 msgstr "枚举和标识符"
 
-#: async_hyperliquid.types.common.Cloid:1 e1f982a6d0d7411eb435d2521f28c196 of
+#: 5e23023c2f844a0985fc2892caf5c5e5 async_hyperliquid.types.common.Cloid:1 of
 msgid "A validated 16-byte hexadecimal client order ID."
 msgstr ""
 
-#: ../../reference/types.rst:40 90436302ad6e4cab972b5e0a538ae2a8
+#: ../../reference/types.rst:40 8add063b8cf846f89a28083e3dded498
 msgid "Order commands and builders"
 msgstr "订单命令和 builder"
 
-#: ../../reference/types.rst:71 268c579cf7c946cea0f652357bda973e
+#: ../../reference/types.rst:71 138a27229f884c279893619ea0169e38
 msgid "Option and JSON types"
 msgstr "选项和 JSON 类型"
 
-#: 195d114a7ab5429fa133a9c3c1d274c8 41881f0710cf4bb2ac09f737fa3ffafb
-#: 9e09b1f0e6c0418eb8f72ec86971e753 a773ff1ba5e0485b9dacccc22c463d0d
-#: async_hyperliquid.types.ActionResponse:1
+#: 1092efca306f446fa76017641a7621d1 217ed3b954f64f718bd70d69cf8af366
+#: 8b1205fb51fc47b680a4b16d87b80314 9846464a14b9450588f1ac41202bbffa
+#: 9c49c93709ef4b04abda3d927c322ce5 async_hyperliquid.types.ActionResponse:1
 #: async_hyperliquid.types.CancelOrderResponse:1
 #: async_hyperliquid.types.CancelTwapResponse:1
 #: async_hyperliquid.types.DefaultActionResponse:1
 #: async_hyperliquid.types.OrderType:1
 #: async_hyperliquid.types.PlaceOrderResponse:1
-#: async_hyperliquid.types.PlaceTwapResponse:1 b4e862f0585747b399509d171fd03b60
-#: c82384f915104e2caafbaae024845e21 fced19ebde1b4166a1f416bc41c868ff of
+#: async_hyperliquid.types.PlaceTwapResponse:1 cd026ec112d14e12b9e50909bc484c72
+#: d5e4430793224d9092e09c2241c7a7a4 of
 msgid "Represent a PEP 604 union type"
 msgstr ""
 
-#: 1e7479c485b148bfa630ed7e1ef5e9a7 210a4067eaa7490da86a5e80386ecb26
-#: 27f8a14764544855944b0b9cc902930b 295399b8087a4d7ebeefeb1832e6e6ee
-#: 95f514ae028844649e6d3fd3a9c0274c async_hyperliquid.types.ActionResponse:3
+#: 213e230bc2124b0dab76405e1df58a21 705884540ec142fd8244d63bd1c14971
+#: a5e2318a1f4741d6a010455f75d7fa66 async_hyperliquid.types.ActionResponse:3
 #: async_hyperliquid.types.CancelOrderResponse:3
 #: async_hyperliquid.types.CancelTwapResponse:3
 #: async_hyperliquid.types.DefaultActionResponse:3
 #: async_hyperliquid.types.OrderType:3
 #: async_hyperliquid.types.PlaceOrderResponse:3
-#: async_hyperliquid.types.PlaceTwapResponse:3 d3c5ae5990b5421bb2b93aa923cd8aab
-#: df862731fdc346549ba84c2e9d9d6320 of
+#: async_hyperliquid.types.PlaceTwapResponse:3 b2f20afb900648ab8e328988d2da6dfa
+#: e4236d2ef8fe4b71b9df00210864b7ed f516237b7640420c9edb0710f42fffda
+#: fb3aeed4892947c8b8c223a276eb210d of
 msgid "E.g. for int | str"
 msgstr ""
 
-#: ../../reference/types.rst:91 c20d7b991849470a869253870f8baf2d
+#: ../../reference/types.rst:91 abaf39fbd53f42da88638729abb915a0
 msgid ""
 "``JsonScalar`` is ``str | int | float | bool | None``. ``JsonValue`` "
 "recursively adds JSON arrays and objects, and ``JsonObject`` is "
@@ -75,20 +75,20 @@ msgstr ""
 "JSON 数组和对象，而 ``JsonObject`` 是 ``dict[str, "
 "JsonValue]``。这些别名描述未类型化的协议片段和扩展负载。"
 
-#: ../../reference/types.rst:96 116e7638d82b47639a4b9a90ddd0d3cd
+#: ../../reference/types.rst:96 db2b5882f1c94d6e9e6fab1b158ed471
 msgid "Response aliases"
 msgstr "响应别名"
 
-#: ../../reference/types.rst:111 c35b1bdd1b684356a110e536e95b7ecd
+#: ../../reference/types.rst:111 d4251aa99739446ba1ce748eef8f9af3
 msgid "Prepared actions, recording, and rounding"
 msgstr "预备动作、请求录制与取整"
 
-#: async_hyperliquid.exchange.PreparedAction:1 febaefc292ca4c32b73d017d328f49cc
+#: 69abf3e1625b45fa805967a28eba8cb3 async_hyperliquid.exchange.PreparedAction:1
 #: of
 msgid "An encoded L1 action, ready to sign and send with a caller-chosen nonce."
 msgstr "已编码的 L1 动作，可用调用方选择的 nonce 签名并发送。"
 
-#: 5efc47d998164ee2af9e9ce2be8beb50 async_hyperliquid.exchange.PreparedAction:3
+#: 2dd325f8426a4807917a04432dd05abb async_hyperliquid.exchange.PreparedAction:3
 #: of
 msgid ""
 "Produced by the ``AsyncHyperliquid.prepare_*`` methods, which resolve "
@@ -99,22 +99,26 @@ msgstr ""
 "由 ``AsyncHyperliquid.prepare_*`` 方法生成，这些方法会解析资产、对价格和数量取整，并按需读取元数据或中间价。随后 "
 "``send_prepared`` 原样签名 ``action`` 并只发出一次 HTTP 请求。"
 
-#: 7f6edf20c5cc413285cefbd4bd482805 async_hyperliquid.exchange.PreparedAction:8
+#: async_hyperliquid.exchange.PreparedAction:8 edfa23cf1b8441228c424b33e92441f8
 #: of
 msgid ""
 "``action`` is the JSON object that is signed and sent; treat it as read-"
 "only. ``response_type`` is the acknowledgement type the Exchange answers "
-"with. ``network`` and ``vault_address`` record the client that prepared "
-"it: asset IDs are only valid on that network, and the order is meant for "
-"that account, so ``send_prepared`` refuses a client whose network or "
-"vault/sub-account address differs."
+"with. ``network``, ``vault_address`` and ``account_address`` record the "
+"client that prepared it: asset IDs are only valid on that network, and "
+"the action is meant for that account and vault/sub-account, so "
+"``send_prepared`` refuses, before signing, a client whose network, vault"
+"/sub-account address or account address differs. The account address is "
+"the account the client acts for, not the signing key, so a client of the "
+"same account with another agent key may send it."
 msgstr ""
 "``action`` 是被签名和发送的 JSON 对象，请视为只读。``response_type`` 是 Exchange "
-"回复的确认类型。``network`` 和 ``vault_address`` 记录了准备它的客户端：资产 ID "
-"只在该网络上有效，订单也是为该账户准备的，因此网络或 vault/子账户地址不同的客户端会被 ``send_prepared`` 拒绝。"
+"回复的确认类型。``network``、``vault_address`` 和 ``account_address`` 记录了准备它的客户端：资产 ID "
+"只在该网络上有效，该动作也是为该账户及其 vault/子账户准备的，因此网络、vault/子账户地址或账户地址不同的客户端会在签名前被 "
+"``send_prepared`` 拒绝。账户地址指客户端代表的账户，而不是签名密钥，所以同一账户使用另一个 agent 密钥的客户端可以发送它。"
 
-#: async_hyperliquid.exchange.PreparedAction:15
-#: fea36d74ca994d42bbaa327dc396332a of
+#: async_hyperliquid.exchange.PreparedAction:18
+#: cced9703957a4763a40d82f38fe4edec of
 msgid ""
 "Resending the same prepared action with the same nonce is a safe retry: "
 "the signed bytes are identical and the venue rejects a duplicate nonce. "
@@ -124,33 +128,33 @@ msgstr ""
 "用同一个 nonce 重发同一个预备动作是安全的重试：签名后的字节完全相同，交易所会拒绝重复的 nonce。换新 nonce "
 "重发则是一个新动作，例如第二笔订单。"
 
-#: 25c17cc9d558473b9c28d229f7a465fb
+#: 20f9cf5e9ff4427bac8a96db3222d87b
 #: async_hyperliquid.types.common.WireRequest:1 of
 msgid "A request body as handed to the HTTP client, for a ``WireHook``."
 msgstr "交给 HTTP 客户端的请求体，供 ``WireHook`` 使用。"
 
 #: async_hyperliquid.types.common.WireRequest:3
-#: dad4e1b1aa2a4a3bb74ba45e442144b8 of
+#: f5ea38b4ecbb41b29addc9e0cbc21867 of
 msgid ""
 "``body`` is the JSON payload serialized by the session's own JSON "
 "serializer, so it equals the bytes put on the wire."
 msgstr "``body`` 是由 session 自身的 JSON 序列化器序列化的负载，因此与实际发送的字节相同。"
 
-#: 08a283de613c4e218b75ddf5dc474196
+#: a2a42cc7197247c2995a3c84b284f68a
 #: async_hyperliquid.types.common.WireResponse:1 of
 msgid "A response as received, for a ``WireHook``."
 msgstr "收到的响应，供 ``WireHook`` 使用。"
 
-#: async_hyperliquid.types.common.WireResponse:3
-#: c7715b033d9d4ee8b086d757c7ad6283 of
+#: a525465ae7ca4a9397b9fab70f142912
+#: async_hyperliquid.types.common.WireResponse:3 of
 msgid "``body`` holds the complete raw response body."
 msgstr "``body`` 保存完整的原始响应体。"
 
-#: async_hyperliquid.rounding:1 dd97745abeea474c9ce8cb335c7c7e87 of
+#: 510bb05a1751411fa973d04502bf37ff async_hyperliquid.rounding:1 of
 msgid "Decimal price and size rounding that follows Hyperliquid's tick rules."
 msgstr "遵循 Hyperliquid 价位规则的 Decimal 价格和数量取整。"
 
-#: 3dcdc81c8fd747aeb52fccadd370a180 async_hyperliquid.rounding:3 of
+#: 58f1d2ce57a6405d80e1aef36f359616 async_hyperliquid.rounding:3 of
 msgid ""
 "A valid price is either an integer, or has at most five significant "
 "figures and at most ``MAX_DECIMALS - szDecimals`` decimal places, where "
@@ -160,7 +164,7 @@ msgstr ""
 "合法价格要么是整数，要么最多 5 位有效数字且最多 ``MAX_DECIMALS - szDecimals`` 位小数，其中永续合约的 "
 "``MAX_DECIMALS`` 为 6，现货为 8。合法数量最多 ``szDecimals`` 位小数。"
 
-#: async_hyperliquid.rounding:8 e301133d2c664b7aabba205916b52369 of
+#: ab9682a9f6e64f99ba8bef0a1b49aade async_hyperliquid.rounding:8 of
 msgid ""
 "These functions never round implicitly: the caller picks "
 "``RoundingMode.DOWN``, ``RoundingMode.UP`` or ``RoundingMode.NEAREST`` "
@@ -172,13 +176,13 @@ msgstr ""
 "``RoundingMode.NEAREST``（四舍六入五成双）。结果是该方向上最近的合法值，且不带末尾的零。发送前用 "
 "``format(value, \"f\")`` 格式化。"
 
-#: 3e6e6917c4cc48f49a613334097ce28b async_hyperliquid.rounding:13 of
+#: 6f9e5232ce244edcbe8d317f4a5534c7 async_hyperliquid.rounding:13 of
 msgid ""
 "They do not change what ``place_orders`` and the other order methods do; "
 "those keep their own float rounding to nearest."
 msgstr "它们不会改变 ``place_orders`` 等下单方法的行为；那些方法仍使用各自的浮点就近取整。"
 
-#: 802f48f303f24a9d9cdc96f506a40d0a async_hyperliquid.rounding:16 of
+#: async_hyperliquid.rounding:16 d5e5da17ebe8417a924ca3033d3fe502 of
 msgid ""
 "They do not apply to outcome markets (``#`` coins), whose prices use a "
 "fixed five-decimal grid in ``[0.00001, 0.99999]``; ``round_price`` would "
@@ -188,20 +192,20 @@ msgstr ""
 "它们不适用于 outcome 市场（``#`` 开头的币种），这类市场的价格使用 ``[0.00001, 0.99999]`` 内固定 5 "
 "位小数的网格；例如 ``round_price`` 会给出 ``0.000012``，而 outcome 订单会被编码为 ``0.00001``。"
 
-#: async_hyperliquid.rounding.RoundingMode:1 c0db16f660e344b6b6bbfdc3e2a1b293
+#: 9bc8cc1ac0814b38a6b0b1e247c51512 async_hyperliquid.rounding.RoundingMode:1
 #: of
 msgid "Direction in which a value is moved onto the venue's grid."
 msgstr "将数值移到交易所价位网格上时的方向。"
 
-#: async_hyperliquid.rounding.round_price:1 c066c949348a4a978b7ef4cf8f2ca715 of
+#: 813a283788f44525aca3bf4a06feb592 async_hyperliquid.rounding.round_price:1 of
 msgid "Round a positive perpetual or spot price to a valid tick in ``mode``."
 msgstr "按 ``mode`` 将正的永续或现货价格取整到合法价位。"
 
-#: 0e412170e4854acfb78bbc07e50a5286 async_hyperliquid.rounding.round_price:3 of
+#: 3e5b3b84db7f4c348aa68fab651c34da async_hyperliquid.rounding.round_price:3 of
 msgid "Not for outcome markets; see the module documentation."
 msgstr "不适用于 outcome 市场；参见模块文档。"
 
-#: async_hyperliquid.rounding.round_price:5 ce66f5cfa29644479b0714802c447f33 of
+#: async_hyperliquid.rounding.round_price:5 c4cbe548bb6747928f58013cd59d114a of
 msgid ""
 "Integers are always valid and returned unchanged. Otherwise the tick is "
 "the coarser of five significant figures and ``6 - sz_decimals`` decimals "
@@ -211,12 +215,13 @@ msgstr ""
 "整数始终合法并原样返回。否则价位取 5 位有效数字与 ``6 - sz_decimals`` 位小数（现货为 ``8 - "
 "sz_decimals``）中较粗的一个；价格不低于 10,000 时，合法价格都是整数。取整后为零的价格会抛出 ``ValueError``。"
 
-#: a702b050e64f4593b71a805624779857 async_hyperliquid.rounding.round_size:1 of
+#: 62476c77d6d04f50b957650c62d798ba async_hyperliquid.rounding.round_size:1 of
 msgid "Round a non-negative order size to ``sz_decimals`` decimal places."
 msgstr "将非负的下单数量取整到 ``sz_decimals`` 位小数。"
 
-#: 5d7e97e60b9d443590144c95c2ba09e0 async_hyperliquid.rounding.round_size:3 of
+#: 15f95ab133a740799cf12d2905bc2e77 async_hyperliquid.rounding.round_size:3 of
 msgid ""
 "Zero stays zero. A positive size that rounds to zero raises "
 "``ValueError``, because the venue would reject it."
 msgstr "零仍为零。正数量取整后为零会抛出 ``ValueError``，因为交易所会拒绝它。"
+

@@ -51,9 +51,33 @@ ports), the `__cause__`/`__context__` chain three levels deep with
 and connect timeout use an in-process resolver; TLS failure aims an `https`
 URL at the plain local server.
 
+Invalid-input scenarios (22) pass inputs that v1.3.0 rejects before signing:
+empty batches, mixed spot and perpetual orders, a one-order `normalTpsl`
+group, a negative price, out-of-range slippage, a builder fee above the
+maximum, unknown coins (place, cancel, cancel by cloid, leverage), the
+wrong order kind for `place_limit_order`, `place_trigger_order` and
+`place_market_order`, zero and negative leverage, an empty modify batch, a
+negative modify oid, zero TWAP minutes, a negative `schedule_cancel` time and
+a negative `noop` nonce. For each it records the exception (as above), every
+Info and Exchange request sent, and the client's last nonce, so a check that
+moves after a metadata read or a nonce draw is detected.
+
+Sequence scenarios (2, without and with a vault) run thirteen writes on one
+client: place, cancel, an invalid input, cancel by cloid, another invalid
+input, update leverage, a market order, `noop` with an explicit nonce, place,
+modify, a user-signed USD transfer, a fast cancel and `schedule_cancel`. They
+record every request body in order, so the nonce each write drew is fixed,
+plus the results and the client's last nonce.
+
+`submit_action_calls` records, for each success scenario, how many times the
+private `ExchangeClient._submit_action` was called. Every L1 write went through
+it in v1.3.0, and tests patch it to intercept writes; the count is 1 for every
+L1 write and 0 for user-signed actions.
+
 Not covered: Info read methods (only the Info requests made by write methods
-are recorded), behaviour with a caller-supplied `ClientSession`, and inputs
-beyond the listed scenarios.
+are recorded), behaviour with a caller-supplied `ClientSession`, concurrent
+writes, cancellation of a write in progress, and inputs beyond the listed
+scenarios.
 
 It was captured from the v1.3.0 source, commit
 `8c437c6937ab4612f447bb0859f9316bb0549d62`, on 2026-12-21 (Python 3.12, the

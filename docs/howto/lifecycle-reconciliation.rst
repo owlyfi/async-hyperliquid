@@ -80,10 +80,11 @@ To record an attempt before it is signed, split the write in two.
 prices; they return a ``PreparedAction`` without signing or sending it.
 ``send_prepared(prepared, nonce=..., expires_after=...)`` then signs the action
 with your nonce and makes exactly one HTTP request, with no metadata read and no
-rounding. The nonce must be a millisecond value inside the venue window
-(now minus 2 days to now plus 1 day), and the sending client must be on the
-network and vault or sub-account the action was prepared for; otherwise
-``ValueError`` is raised before signing. Use ``exchange.next_nonce()`` to take a
+rounding. The nonce must be an ``int`` holding a millisecond value inside the
+venue window (now minus 2 days to now plus 1 day), and the sending client must
+be on the network, vault or sub-account, and account the action was prepared
+for; otherwise ``ValueError`` is raised before signing, or ``TypeError`` when
+the nonce is not an ``int``. Use ``exchange.next_nonce()`` to take a
 nonce from the client's own sequence; after a successful signing, the client's
 later nonces stay above the one you passed. Resending a prepared action with the
 same nonce is a safe retry; with a new nonce it is a new action.

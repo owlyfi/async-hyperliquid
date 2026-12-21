@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:31+0900\n"
+"POT-Creation-Date: 2026-12-21 14:10+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/exchange-client.rst:2 3726b823b39d48e8be1d6c4537734ec5
+#: ../../reference/exchange-client.rst:2 ca4dfb5fa3e742d0aa294a2d9423ddf0
 msgid "ExchangeClient"
 msgstr ""
 
-#: ../../reference/exchange-client.rst:6 7b295fdd35e84f2e84ea4818d0fffe1d
+#: ../../reference/exchange-client.rst:6 1b0c52b7eaaf4c179c0541a63d21962e
 msgid ""
 "This reference includes fund-moving, paid, authority-changing, outcome, "
 "and validator actions. Some actions are irreversible and user-signed fund"
@@ -36,11 +36,11 @@ msgstr ""
 ":doc:`../howto/orders`、:doc:`../howto/routing`、:doc:`../howto/transfers-"
 "administration` 和 :doc:`../howto/lifecycle-reconciliation`。"
 
-#: ../../reference/exchange-client.rst:14 6f6f968c0b6d43e2918e9c4e70d57008
+#: ../../reference/exchange-client.rst:14 e7eacdd524fe43c280a082bd0d0eb490
 msgid "Shared contract"
 msgstr "共享契约"
 
-#: ../../reference/exchange-client.rst:16 033a4b33c1f54cf19427e7e36569349b
+#: ../../reference/exchange-client.rst:16 4ff9180f1d554fb9ba03d61b7281111c
 msgid ""
 "Applications normally obtain this object from "
 "``AsyncHyperliquid.exchange`` so it shares lifecycle, transport, routing,"
@@ -49,14 +49,14 @@ msgstr ""
 "应用程序通常从 ``AsyncHyperliquid.exchange`` 获取此对象，使其与 root client 共享生命周期、传输、路由和"
 " nonce 所有权。"
 
-#: ../../reference/exchange-client.rst:20 e72c0db058244e3abb4968c475321716
+#: ../../reference/exchange-client.rst:20 867e2d67b055498f95d9526a276e8649
 msgid ""
 "Do not construct this class directly. ``AsyncHyperliquid`` supplies the "
 "account, signer, network, routing scope, transport, and monotonic nonce "
 "owner."
 msgstr "不要直接构造此类。``AsyncHyperliquid`` 会提供账户、签名者、网络、路由作用域、transport 和单调 nonce 所有者。"
 
-#: ../../reference/exchange-client.rst:22 49c52cc0235e437aaa3cd3006bdf3bbe
+#: ../../reference/exchange-client.rst:22 3e42953f3a9c4dd18a06356c8a565ac6
 msgid ""
 "Amounts are human-readable units. USD sends, withdrawals, and class "
 "transfers truncate beyond 2 decimals; vault USD uses 6 decimals; HYPE "
@@ -66,7 +66,7 @@ msgstr ""
 "数量使用人类可读单位。USD 发送、提现和类别转账会截断超过 2 位的小数；vault USD 使用 6 位小数；HYPE 使用 8 "
 "位；token 转账使用 token 元数据。参见 :doc:`../howto/transfers-administration`。"
 
-#: ../../reference/exchange-client.rst:25 7977021af8404556953b900b8c10f39b
+#: ../../reference/exchange-client.rst:25 a1969e8e7cf043798f6535b41be29649
 msgid ""
 "``expires_after`` is an absolute millisecond deadline and is available "
 "only where shown in the signature. It rejects a stale submission; it does"
@@ -76,7 +76,7 @@ msgstr ""
 "``expires_after`` "
 "是绝对毫秒期限，并且只在签名中显示的位置可用。它会拒绝过期提交；不会撤销已确认操作，也不会让不确定的超时变得可以安全重试。"
 
-#: ../../reference/exchange-client.rst:28 9376fb97651c42e1aa9bc1d5259deafb
+#: ../../reference/exchange-client.rst:28 7ce24e470b12479199b806d3f7a902f3
 msgid ""
 "Default acknowledgements still return ``status == \"err\"`` for Exchange "
 "rejection. Order, cancel, and TWAP methods also contain operation-"
@@ -86,7 +86,7 @@ msgstr ""
 "Exchange 拒绝时，默认确认仍会返回 ``status == \"err\"``。订单、取消和 TWAP "
 "方法还包含操作特定的状态数据。始终区分 :doc:`response-types` 中描述的联合类型。"
 
-#: ../../reference/exchange-client.rst:32 668bba1f711d4efe960c4c38a4be2e0f
+#: ../../reference/exchange-client.rst:32 f5b027bd95284ad6a5e773871f8ad223
 msgid ""
 "These methods do not automatically retry. Reuse one client per execution "
 "address and follow :doc:`../howto/lifecycle-reconciliation` after "
@@ -95,25 +95,25 @@ msgstr ""
 "这些方法不会自动重试。每个执行地址复用一个客户端，并在结果不确定后遵循 :doc:`../howto/lifecycle-"
 "reconciliation`。"
 
-#: ../../reference/exchange-client.rst:36 cae826c596b04b8884f55d3e9a0c2d1f
+#: ../../reference/exchange-client.rst:36 9569256eed13474cbb5f385c6ec2a6d8
 msgid ""
 "The signatures below are the authoritative parameter and return-type "
 "reference; the linked how-to guides supply the operation-specific safety "
 "procedure."
 msgstr "下方签名是参数和返回类型的权威参考；链接的 how-to 指南提供操作特定的安全流程。"
 
-#: async_hyperliquid.exchange.ExchangeClient:1 e3255882847d49b6ad7b66a83f4a4bdf
+#: 291a6da1d10c4b13b5d3f9ceae66ae0e async_hyperliquid.exchange.ExchangeClient:1
 #: of
 msgid "Transport-bound signed action client owned by ``AsyncHyperliquid``."
 msgstr ""
 
-#: 3b2ee01f3fad4d73b6bd12d6320c28a8
+#: 8d90361bf99541faa84007ac570ee105
 #: async_hyperliquid.exchange.ExchangeClient.next_nonce:1 of
 msgid "Return the next nonce from this client's own clock sequence."
 msgstr "返回此客户端自身时钟序列中的下一个 nonce。"
 
-#: 572ec49271b241349429506781877206
-#: async_hyperliquid.exchange.ExchangeClient.next_nonce:3 of
+#: async_hyperliquid.exchange.ExchangeClient.next_nonce:3
+#: bcaa6185402041f68b6f75eb4bda2e5c of
 msgid ""
 "The value is the current time in milliseconds, or one more than the last "
 "nonce this client used, whichever is larger, and it is reserved: the "
@@ -123,29 +123,30 @@ msgstr ""
 "该值取当前毫秒时间与此客户端上一次使用的 nonce 加一两者中的较大者，并且会被预留：客户端不会再次分配它。可用它为 "
 "``send_prepared`` 选择一个不会与此客户端自身写操作冲突的 nonce。"
 
-#: a059a8dff5c6474995a9c270011e1179
+#: 84717e7802f64099b530c4057889c22c
 #: async_hyperliquid.exchange.ExchangeClient.send_prepared:1 of
 msgid "Sign ``prepared`` with ``nonce`` and send it in one HTTP request."
 msgstr "用 ``nonce`` 为 ``prepared`` 签名，并通过一次 HTTP 请求发送。"
 
-#: 58cf47953ef54e309cea8c941b5e9920
+#: 31633bd6376c41c295c391fdeee8393c
 #: async_hyperliquid.exchange.ExchangeClient.send_prepared:3 of
 msgid ""
 "No metadata is read and nothing is rounded: the action is signed and "
 "posted exactly as prepared. Before signing, ``nonce`` must be an int in "
 "``[0, 2**64)`` inside the venue window ``(now - 2 days, now + 1 day)`` in"
 " milliseconds, and ``prepared`` must come from a client on the same "
-"network and vault/sub-account address; otherwise ``ValueError`` (or "
-"``TypeError`` for a non-int nonce) is raised and nothing is sent. Once "
-"signing succeeds, later ``next_nonce()`` values from this client stay "
-"above ``nonce``. Failures after signing raise "
-"``IndeterminateActionError`` like every other signed action; see its "
-"``phase`` for whether the request was written. Resending with the same "
-"nonce is a safe retry; with a new nonce it is a new action."
+"network, vault/sub-account address and account address; otherwise "
+"``ValueError`` (or ``TypeError`` for a non-int nonce) is raised and "
+"nothing is signed or sent. Once signing succeeds, later ``next_nonce()`` "
+"values from this client stay above ``nonce``. Failures after signing "
+"raise ``IndeterminateActionError`` like every other signed action; see "
+"its ``phase`` for whether the request was written. Resending with the "
+"same nonce is a safe retry; with a new nonce it is a new action."
 msgstr ""
 "不读取元数据，也不取整：动作按准备时的样子签名并发送。签名前，``nonce`` 必须是 ``[0, 2**64)`` 内、且位于交易所时间窗口 "
-"``(now - 2 days, now + 1 day)``（毫秒）内的整数，``prepared`` 必须来自同一网络和同一 "
-"vault/子账户地址的客户端；否则抛出 ``ValueError``（nonce 不是整数时抛出 "
-"``TypeError``），且不发送任何内容。签名成功后，此客户端之后的 ``next_nonce()`` 值会始终大于 "
+"``(now - 2 days, now + 1 day)``（毫秒）内的整数，``prepared`` 必须来自网络、"
+"vault/子账户地址和账户地址都相同的客户端；否则抛出 ``ValueError``（nonce 不是整数时抛出 "
+"``TypeError``），且不签名、不发送任何内容。签名成功后，此客户端之后的 ``next_nonce()`` 值会始终大于 "
 "``nonce``。签名之后的失败与其他签名动作一样抛出 ``IndeterminateActionError``；可通过其 ``phase`` "
 "判断请求是否已写出。用同一个 nonce 重发是安全的重试；换新 nonce 则是一个新动作。"
+

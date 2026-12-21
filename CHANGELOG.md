@@ -16,10 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   without signing. `send_prepared(prepared, nonce=..., expires_after=...)` (on
   `AsyncHyperliquid` and `ExchangeClient`) signs with the caller's nonce and
   makes exactly one HTTP request, with no metadata read and no rounding.
-  Before signing it rejects with `ValueError` a nonce outside `[0, 2**64)` or
-  outside the venue window (now - 2 days, now + 1 day, in milliseconds), and a
-  `PreparedAction` prepared on another network or vault/sub-account. Once
-  signing succeeded, the client's later nonces stay above the passed nonce.
+  Before signing it rejects a nonce that is not an `int` with `TypeError`, and
+  with `ValueError` a nonce outside `[0, 2**64)` or outside the venue window
+  (now - 2 days, now + 1 day, in milliseconds), and a `PreparedAction`
+  prepared for another network, vault/sub-account or account. Once signing
+  succeeded, the client's later nonces stay above the passed nonce.
 - Add `ExchangeClient.next_nonce()`, which returns and reserves the next nonce
   of the client's own clock sequence.
 - Add `TransportPhase` and `phase`, `status`, and `body` attributes so a caller
@@ -51,8 +52,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and 500, invalid JSON, wrongly structured JSON and Info failures before
   signing raise the same exception types, messages, `args` and
   `__cause__`/`__context__` chains. `tests/unit/test_write_wire_compat.py`
-  checks 74 success and 24 failure scenarios against a baseline captured from
-  the 1.3.0 source. Order methods keep their float rounding to nearest.
+  checks 74 success and 24 failure scenarios, 22 inputs rejected before
+  signing (exception, requests sent and nonce drawn), two sequences of writes
+  on one client (the nonce of each write) and how often each write passes
+  through the private `ExchangeClient._submit_action`, against a baseline
+  captured from the 1.3.0 source. Order methods keep their float rounding to
+  nearest.
 
 ## [1.3.0] - 2026-11-09
 

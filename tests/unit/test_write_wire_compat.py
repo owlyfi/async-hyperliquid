@@ -25,10 +25,15 @@ from async_hyperliquid.errors import (
 from async_hyperliquid.types import JsonObject, JsonValue
 from tests.unit.write_wire import (
     FAILURES,
+    INVALID_INPUTS,
     SCENARIOS,
+    SEQUENCES,
+    count_submit_action_calls,
     describe_exception,
     run_failure,
+    run_invalid_input,
     run_scenario,
+    run_sequence,
 )
 
 
@@ -38,6 +43,9 @@ BASELINE_PATH = (
 BASELINE = cast(JsonObject, json.loads(BASELINE_PATH.read_text()))
 SUCCESS = cast(JsonObject, BASELINE["success"])
 FAILED = cast(JsonObject, BASELINE["failures"])
+INVALID = cast(JsonObject, BASELINE["invalid_inputs"])
+SEQUENCED = cast(JsonObject, BASELINE["sequences"])
+SUBMIT_ACTION_CALLS = cast(JsonObject, BASELINE["submit_action_calls"])
 
 
 def test_baseline_covers_every_scenario() -> None:
@@ -280,3 +288,46 @@ def test_baseline_covers_every_public_write_method() -> None:
     }
     assert public(AsyncHyperliquid) <= root
     assert public(ExchangeClient) <= exchange
+
+
+def test_baseline_covers_invalid_inputs_sequences_and_call_counts() -> None:
+    """The fixture and the tables name the same added cases."""
+    assert set(INVALID) == set(INVALID_INPUTS)
+    assert set(SEQUENCED) == set(SEQUENCES)
+    assert set(SUBMIT_ACTION_CALLS) == set(SCENARIOS)
+
+
+@pytest.mark.parametrize("name", sorted(INVALID_INPUTS))
+async def test_invalid_inputs_fail_before_signing_as_in_v1_3_0(name: str) -> None:
+    """Same exception, same Info reads, no nonce drawn beyond v1.3.0, no post."""
+    assert await run_invalid_input(name) == INVALID[name]
+
+
+@pytest.mark.parametrize("name", sorted(SEQUENCES))
+async def test_sequential_writes_draw_the_v1_3_0_nonces(name: str) -> None:
+    """Writes on one client carry the same nonces, bodies and results."""
+    assert await run_sequence(name) == SEQUENCED[name]
+
+
+@pytest.mark.parametrize("name", sorted(SCENARIOS))
+async def test_submit_action_is_called_as_often_as_in_v1_3_0(name: str) -> None:
+    """Patching ``_submit_action`` intercepts the same writes as on v1.3.0."""
+    assert await count_submit_action_calls(name) == SUBMIT_ACTION_CALLS[name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "place_orders/limit_batch",
+        "place_order/market_positional",
+        "close_position",
+        "cancel_orders",
+        "cancel_order",
+        "cancel_orders_by_cloid",
+        "cancel_by_cloid",
+        "update_leverage/cross",
+    ],
+)
+async def test_order_cancel_and_leverage_pass_submit_action_once(name: str) -> None:
+    """The writes refactored onto the shared builders still use the funnel."""
+    assert await count_submit_action_calls(name) == 1

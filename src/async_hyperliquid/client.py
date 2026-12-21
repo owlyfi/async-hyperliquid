@@ -326,8 +326,7 @@ class AsyncHyperliquid:
             await self._encode_place_orders(orders, grouping, builder),
             grouping,
             builder,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            owner=self._exchange,
         )
 
     async def prepare_cancels(
@@ -337,10 +336,7 @@ class AsyncHyperliquid:
         from .exchange import _cancel_action
 
         return _cancel_action(
-            await self._encode_cancels(orders),
-            fast=fast,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            await self._encode_cancels(orders), fast=fast, owner=self._exchange
         )
 
     async def prepare_cancels_by_cloid(
@@ -350,10 +346,7 @@ class AsyncHyperliquid:
         from .exchange import _cancel_by_cloid_action
 
         return _cancel_by_cloid_action(
-            await self._encode_cancels_by_cloid(orders),
-            fast=fast,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            await self._encode_cancels_by_cloid(orders), fast=fast, owner=self._exchange
         )
 
     async def prepare_update_leverage(
@@ -366,8 +359,7 @@ class AsyncHyperliquid:
             await self._leverage_asset(coin, leverage),
             leverage,
             is_cross=is_cross,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            owner=self._exchange,
         )
 
     async def send_prepared[R: ActionResponse](
@@ -521,10 +513,7 @@ class AsyncHyperliquid:
         from .exchange import _cancel_by_cloid_action
 
         prepared = _cancel_by_cloid_action(
-            await self._encode_cancels_by_cloid(orders),
-            fast=fast,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            await self._encode_cancels_by_cloid(orders), fast=fast, owner=self._exchange
         )
         return await self._exchange._submit_prepared(
             prepared, expires_after=expires_after
@@ -591,8 +580,7 @@ class AsyncHyperliquid:
             await self._leverage_asset(coin, leverage),
             leverage,
             is_cross=is_cross,
-            network=self._exchange._network,
-            vault_address=self._exchange._vault_address,
+            owner=self._exchange,
         )
         return await self._exchange._submit_prepared(
             prepared, expires_after=expires_after
