@@ -19,6 +19,7 @@ from .constants import OUTCOME_MAX_PRICE, OUTCOME_MIN_PRICE
 from .errors import ProtocolError
 from .info import InfoClient
 from .types import (
+    ActionResponse,
     Builder,
     CancelByCloid,
     CancelOrder,
@@ -34,6 +35,7 @@ from .types import (
     PlaceOrderResponse,
     PlaceTwapResponse,
     TimeInForce,
+    WireHook,
     limit_order_type,
 )
 from .types.exchange import (
@@ -47,7 +49,7 @@ from .types.exchange import (
 )
 
 if TYPE_CHECKING:
-    from .exchange import ExchangeClient
+    from .exchange import ExchangeClient, PreparedAction
 
 
 def _coin_dex(coin: str) -> str:
@@ -215,6 +217,130 @@ class AsyncHyperliquid:
     @property
     def exchange(self) -> ExchangeClient:
         return self._exchange
+
+    @property
+    def wire_hook(self) -> WireHook | None:
+        """Callback that receives every request and response on this client.
+
+        Off (``None``) by default. When set, it is called with a
+        ``WireRequest`` holding the serialized body just before each Info or
+        Exchange request is handed to aiohttp, and with a ``WireResponse``
+        holding the status and complete raw body once a response arrives.
+        Request bodies of signed actions contain the signature, never the
+        signing key. Exceptions raised by the hook are logged and dropped.
+        Intended for recording test cassettes.
+        """
+        return self._transport.wire_hook
+
+    @wire_hook.setter
+    def wire_hook(self, hook: WireHook | None) -> None:
+        self._transport.wire_hook = hook
+
+    async def prepare_orders(
+        self,
+        orders: Sequence[PlaceOrderRequest],
+        *,
+        grouping: OrderGrouping = OrderGrouping.NA,
+        builder: Builder | None = None,
+    ) -> PreparedAction[PlaceOrderResponse]:
+        """Validate, resolve and encode orders without signing or sending.
+
+        Applies the same validation, rounding and market-order pricing as
+        ``place_orders`` and may read metadata and mid prices. Send the result
+        with ``send_prepared``.
+        """
+        from .exchange import _order_action
+
+        commands = tuple(orders)
+        if not commands:
+            raise ValueError("orders must not be empty")
+        _validate_orders(commands, grouping)
+
+        markets = await self._info._market_infos(
+            tuple(order["coin"] for order in commands)
+        )
+        venues = {market.is_spot for market in markets}
+        if len(venues) != 1:
+            raise ValueError("orders cannot mix spot and perpetual markets")
+        _validate_builder(builder, is_spot=markets[0].is_spot)
+
+        market_indexes = tuple(
+            index for index, order in enumerate(commands) if order["is_market"]
+        )
+        normalized = list(commands)
+        if market_indexes:
+            mids = await self._info._mid_prices(
+                tuple(markets[index] for index in market_indexes)
+            )
+            for index, mid in zip(market_indexes, mids, strict=True):
+                normalized[index] = _market_order(
+                    commands[index], mid, is_outcome=markets[index].coin.startswith("#")
+                )
+
+        return _order_action(_encode_orders(normalized, markets), grouping, builder)
+
+    async def prepare_cancels(
+        self, orders: Sequence[CancelOrder], *, fast: bool = False
+    ) -> PreparedAction[CancelOrderResponse]:
+        """Resolve and encode cancels by order ID without signing or sending."""
+        from .exchange import _cancel_action
+
+        commands = tuple(orders)
+        if not commands:
+            raise ValueError("orders must not be empty")
+        markets = await self._info._market_infos(
+            tuple(order.coin for order in commands)
+        )
+        cancels = tuple(
+            EncodedCancel(a=market.asset, o=order.oid)
+            for order, market in zip(commands, markets, strict=True)
+        )
+        return _cancel_action(cancels, fast=fast)
+
+    async def prepare_cancels_by_cloid(
+        self, orders: Sequence[CancelByCloid], *, fast: bool = False
+    ) -> PreparedAction[CancelOrderResponse]:
+        """Resolve and encode cancels by client order ID without sending."""
+        from .exchange import _cancel_by_cloid_action
+
+        commands = tuple(orders)
+        if not commands:
+            raise ValueError("orders must not be empty")
+        markets = await self._info._market_infos(
+            tuple(order.coin for order in commands)
+        )
+        cancels = tuple(
+            EncodedCancelByCloid(asset=market.asset, cloid=str(order.cloid))
+            for order, market in zip(commands, markets, strict=True)
+        )
+        return _cancel_by_cloid_action(cancels, fast=fast)
+
+    async def prepare_update_leverage(
+        self, coin: str, leverage: int, *, is_cross: bool = True
+    ) -> PreparedAction[DefaultActionResponse]:
+        """Resolve and encode a leverage update without signing or sending."""
+        from .exchange import _update_leverage_action
+
+        if leverage <= 0:
+            raise ValueError("leverage must be greater than zero")
+        asset = await self._info.asset_id(coin)
+        return _update_leverage_action(asset, leverage, is_cross=is_cross)
+
+    async def send_prepared[R: ActionResponse](
+        self,
+        prepared: PreparedAction[R],
+        *,
+        nonce: int,
+        expires_after: int | None = None,
+    ) -> R:
+        """Sign ``prepared`` with ``nonce`` and send it in one HTTP request.
+
+        Equivalent to ``self.exchange.send_prepared``: no metadata read, no
+        rounding, exactly one request.
+        """
+        return await self._exchange.send_prepared(
+            prepared, nonce=nonce, expires_after=expires_after
+        )
 
     async def place_order(
         self,

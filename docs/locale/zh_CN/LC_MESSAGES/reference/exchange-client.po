@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-18 18:48+0800\n"
+"POT-Creation-Date: 2026-12-21 13:04+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/exchange-client.rst:2 aa59cd37263e43b7baf9b4c1bfe8317b
+#: ../../reference/exchange-client.rst:2 5e2a86539f3f411fb286689cba300a01
 msgid "ExchangeClient"
 msgstr ""
 
-#: ../../reference/exchange-client.rst:6 841ec32005334533801c3518afa3a6e3
+#: ../../reference/exchange-client.rst:6 5aee0412d3cc46d28e866fd5c2051ea9
 msgid ""
 "This reference includes fund-moving, paid, authority-changing, outcome, "
 "and validator actions. Some actions are irreversible and user-signed fund"
@@ -36,12 +36,11 @@ msgstr ""
 ":doc:`../howto/orders`、:doc:`../howto/routing`、:doc:`../howto/transfers-"
 "administration` 和 :doc:`../howto/lifecycle-reconciliation`。"
 
-#: 87ae70eaa5da40078239c6842ae45043 async_hyperliquid.exchange.ExchangeClient:1
-#: of
-msgid "Transport-bound signed action client owned by ``AsyncHyperliquid``."
-msgstr ""
+#: ../../reference/exchange-client.rst:14 382b5dc047764b18ae846efea4fcf28b
+msgid "Shared contract"
+msgstr "共享契约"
 
-#: ../../reference/exchange-client.rst:17 4ea01d8a970545648c93aad42f271bbe
+#: ../../reference/exchange-client.rst:16 8c79d4159b1b418d8b005d7d08c1cb06
 msgid ""
 "Applications normally obtain this object from "
 "``AsyncHyperliquid.exchange`` so it shares lifecycle, transport, routing,"
@@ -50,51 +49,76 @@ msgstr ""
 "应用程序通常从 ``AsyncHyperliquid.exchange`` 获取此对象，使其与 root client 共享生命周期、传输、路由和"
 " nonce 所有权。"
 
-#: ../../reference/exchange-client.rst:22 2b55dd170d944586a54272fa32a0771c
-msgid "Shared contract"
-msgstr "共享契约"
-
-#: ../../reference/exchange-client.rst:24 bd7027f9bed448a7a2401b5ed4400eeb
+#: ../../reference/exchange-client.rst:20 1ba95daa94604508b47dec254e5b6e26
 msgid ""
 "Do not construct this class directly. ``AsyncHyperliquid`` supplies the "
 "account, signer, network, routing scope, transport, and monotonic nonce "
 "owner."
 msgstr "不要直接构造此类。``AsyncHyperliquid`` 会提供账户、签名者、网络、路由作用域、transport 和单调 nonce 所有者。"
 
-#: ../../reference/exchange-client.rst:26 6c9c120ce83844fdaed13101c9ef6f8e
+#: ../../reference/exchange-client.rst:22 568ade2180c04b98895a8727a370c8ce
 msgid ""
 "Amounts are human-readable units. USD sends, withdrawals, and class "
 "transfers truncate beyond 2 decimals; vault USD uses 6 decimals; HYPE "
 "uses 8; and token transfers use token metadata. See :doc:`../howto"
 "/transfers-administration`."
-msgstr "数量使用人类可读单位。USD 发送、提现和类别转账会截断超过 2 位的小数；vault USD 使用 6 位小数；HYPE 使用 8 位；token 转账使用 token 元数据。参见 :doc:`../howto/transfers-administration`。"
+msgstr ""
+"数量使用人类可读单位。USD 发送、提现和类别转账会截断超过 2 位的小数；vault USD 使用 6 位小数；HYPE 使用 8 "
+"位；token 转账使用 token 元数据。参见 :doc:`../howto/transfers-administration`。"
 
-#: ../../reference/exchange-client.rst:29 fff88967225743e495d74ff069b17388
+#: ../../reference/exchange-client.rst:25 217ebe80e7074dcb8486408a5902dc65
 msgid ""
 "``expires_after`` is an absolute millisecond deadline and is available "
 "only where shown in the signature. It rejects a stale submission; it does"
 " not undo an acknowledged action or make an ambiguous timeout safe to "
 "retry."
-msgstr "``expires_after`` 是绝对毫秒期限，并且只在签名中显示的位置可用。它会拒绝过期提交；不会撤销已确认操作，也不会让不确定的超时变得可以安全重试。"
+msgstr ""
+"``expires_after`` "
+"是绝对毫秒期限，并且只在签名中显示的位置可用。它会拒绝过期提交；不会撤销已确认操作，也不会让不确定的超时变得可以安全重试。"
 
-#: ../../reference/exchange-client.rst:32 985da21854ff41c589f7fec51caa1f1c
+#: ../../reference/exchange-client.rst:28 571347976d804bbda236ee1d6f716d51
 msgid ""
 "Default acknowledgements still return ``status == \"err\"`` for Exchange "
 "rejection. Order, cancel, and TWAP methods also contain operation-"
 "specific status data. Always discriminate the union described in :doc"
 ":`response-types`."
-msgstr "Exchange 拒绝时，默认确认仍会返回 ``status == \"err\"``。订单、取消和 TWAP 方法还包含操作特定的状态数据。始终区分 :doc:`response-types` 中描述的联合类型。"
+msgstr ""
+"Exchange 拒绝时，默认确认仍会返回 ``status == \"err\"``。订单、取消和 TWAP "
+"方法还包含操作特定的状态数据。始终区分 :doc:`response-types` 中描述的联合类型。"
 
-#: ../../reference/exchange-client.rst:36 93cec0f7cefc45cbaa8a41cc7327c90d
+#: ../../reference/exchange-client.rst:32 8a357ad8ee3e43fe87feef2a6f1df2b3
 msgid ""
 "These methods do not automatically retry. Reuse one client per execution "
 "address and follow :doc:`../howto/lifecycle-reconciliation` after "
 "uncertain outcomes."
-msgstr "这些方法不会自动重试。每个执行地址复用一个客户端，并在结果不确定后遵循 :doc:`../howto/lifecycle-reconciliation`。"
+msgstr ""
+"这些方法不会自动重试。每个执行地址复用一个客户端，并在结果不确定后遵循 :doc:`../howto/lifecycle-"
+"reconciliation`。"
 
-#: ../../reference/exchange-client.rst:40 4ad193188d1a4abbba46bb9a524375c3
+#: ../../reference/exchange-client.rst:36 b1e336c41aac441b83f7b86c7e5ebd4a
 msgid ""
 "The signatures below are the authoritative parameter and return-type "
 "reference; the linked how-to guides supply the operation-specific safety "
 "procedure."
 msgstr "下方签名是参数和返回类型的权威参考；链接的 how-to 指南提供操作特定的安全流程。"
+
+#: 15aa1fb483e245038d0246a68429b34f async_hyperliquid.exchange.ExchangeClient:1
+#: of
+msgid "Transport-bound signed action client owned by ``AsyncHyperliquid``."
+msgstr ""
+
+#: 2d401c5b0f744b9995c7b065afd39ff7
+#: async_hyperliquid.exchange.ExchangeClient.send_prepared:1 of
+msgid "Sign ``prepared`` with ``nonce`` and send it in one HTTP request."
+msgstr ""
+
+#: async_hyperliquid.exchange.ExchangeClient.send_prepared:3
+#: b2178d382d4a414d93140048bf297332 of
+msgid ""
+"No metadata is read and nothing is rounded: the action is signed and "
+"posted exactly as prepared. ``nonce`` is used as given; later clock-based"
+" nonces from this client stay above it. Failures after signing raise "
+"``IndeterminateActionError`` like every other signed action; see its "
+"``phase`` for whether the request was written."
+msgstr ""
+

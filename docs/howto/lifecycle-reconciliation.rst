@@ -37,6 +37,14 @@ or malformed response occurs after submission may have happened,
 ``IndeterminateActionError`` carries the signed ``action_type`` and ``nonce``.
 It does not prove that the Exchange rejected the action.
 
+Its ``phase`` attribute narrows the outcome without changing the exception type.
+``TransportPhase.CONNECT`` means no connection was made and the request was never
+written. ``TransportPhase.REJECTED`` means the venue answered with an HTTP 4xx
+status and did not process the request. ``TransportPhase.INDETERMINATE`` means
+the request may have been processed. ``status`` and ``body`` hold the HTTP status
+and the response body bytes when a response arrived. The original failure stays
+in ``__context__``.
+
 Reconcile before replacement
 ----------------------------
 
@@ -61,6 +69,25 @@ owner per API-wallet private key. If processes share a key, the application must
 serialize submissions and coordinate nonces across processes; the SDK is not a
 distributed nonce service.
 
+To record an attempt before it is signed, split the write in two.
+``prepare_orders()``, ``prepare_cancels()``, ``prepare_cancels_by_cloid()``, and
+``prepare_update_leverage()`` resolve assets, round, and may read metadata or mid
+prices; they return a ``PreparedAction`` without signing or sending it.
+``send_prepared(prepared, nonce=..., expires_after=...)`` then signs the action
+with your nonce and makes exactly one HTTP request, with no metadata read and no
+rounding. Later clock-based nonces from the same client stay above the nonce you
+passed.
+
 Cancellation itself can also become indeterminate. Use a ``Cloid`` where
 possible, verify final order state, and do not infer cancellation merely from a
 local exception.
+
+Recording requests
+------------------
+
+Set ``wire_hook`` on ``AsyncHyperliquid`` or ``InfoClient`` to a callable to
+receive a ``WireRequest`` with each serialized request body and a
+``WireResponse`` with each status and raw response body, for example to record
+test cassettes. It is ``None`` by default and costs nothing while unset. Signed
+request bodies contain signatures, never the private key; store recordings as
+carefully as any other signed request.

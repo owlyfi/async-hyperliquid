@@ -10,6 +10,10 @@ from .common import (
     TimeInForce,
     TriggerKind,
     UserAbstraction,
+    WireEvent,
+    WireHook,
+    WireRequest,
+    WireResponse,
 )
 from .exchange import (
     ActionResponse,
@@ -62,6 +66,10 @@ __all__ = [
     "TriggerOrderOption",
     "TriggerOrderType",
     "UserAbstraction",
+    "WireEvent",
+    "WireHook",
+    "WireRequest",
+    "WireResponse",
     "limit_order_type",
     "trigger_order_type",
 ]

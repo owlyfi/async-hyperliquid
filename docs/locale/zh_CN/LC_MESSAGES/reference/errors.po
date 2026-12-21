@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-17 16:18+0800\n"
+"POT-Creation-Date: 2026-12-21 13:04+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,35 +18,94 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/errors.rst:2 f858e2803ec040b9ba5494f010585290
+#: ../../reference/errors.rst:2 da0280ecd69d4762897ccd510cb50647
 msgid "Errors"
 msgstr "错误"
 
-#: async_hyperliquid.errors.HttpError:1 ee39e93e26524b878a03cc46bcd5a91c of
+#: 11b80c0e260c4bcaa1ad7a616827b9fc async_hyperliquid.errors.HttpError:1 of
 msgid "An HTTP request failure or non-success response."
 msgstr ""
 
-#: 65f42b384005420f9e8718b55ccd5bcf async_hyperliquid.errors.HyperliquidError:1
+#: async_hyperliquid.errors.HttpError:3 fccaa2fb5f1c4effadc18018072b1fff of
+msgid ""
+"``status`` is the HTTP status when a response arrived. ``phase`` tells a "
+"refused connection apart from a venue rejection and an indeterminate "
+"failure; it is ``None`` only when the error was constructed outside the "
+"transport. ``body`` holds the response body bytes that were already "
+"received when the error was raised, or ``None``; it never appears in the "
+"message."
+msgstr ""
+
+#: 1c06baccbce245b2960b6e8f6695cb44 async_hyperliquid.errors.HyperliquidError:1
 #: of
 msgid "Base exception for failures reported by async-hyperliquid."
 msgstr ""
 
-#: async_hyperliquid.errors.IndeterminateActionError:1
-#: f99884e9555742208acbff93fa289e5b of
+#: 633a871d85b442738a6435740511edbf
+#: async_hyperliquid.errors.IndeterminateActionError:1 of
 msgid "A signed action may have reached the exchange without a trusted reply."
 msgstr ""
 
-#: async_hyperliquid.errors.ProtocolError:1 f1e3af586ced482da46c52e3653e161e of
+#: 5e1b82b64f67414097ac7e492e41c6ec
+#: async_hyperliquid.errors.IndeterminateActionError:3 of
+msgid ""
+"Raised for every transport or protocol failure after signing; the "
+"original failure stays in ``__context__``. ``phase`` refines the outcome:"
+" ``TransportPhase.CONNECT`` means the request was never written, "
+"``TransportPhase.REJECTED`` means the venue refused it with an HTTP 4xx, "
+"and ``TransportPhase.INDETERMINATE`` means it may have been processed. "
+"``status`` and ``body`` carry the HTTP status and response body bytes "
+"when a response arrived."
+msgstr ""
+
+#: 4cdae6b75d784033a44e68496e14fc3b async_hyperliquid.errors.ProtocolError:1 of
 msgid "A response that does not match the Hyperliquid JSON protocol."
 msgstr ""
 
-#: ../../reference/errors.rst:8 8bea3ece512940c18aa9e58b3c99f6ef
+#: 74f6b6e94c6c4f33b69b0af3d2697c7e async_hyperliquid.errors.ProtocolError:3 of
+msgid ""
+"When the reply could not be decoded as JSON, ``status`` and ``body`` hold"
+" the HTTP status and raw body bytes; otherwise both are ``None``. Neither"
+" appears in the message."
+msgstr ""
+
+#: 839f01d819324e0fa45ffc44ce5d216d async_hyperliquid.errors.TransportPhase:1
+#: of
+msgid "How far a failed request got, as far as the client can tell."
+msgstr ""
+
+#: 558fd4dd18ea4e2c976a638a7b1bc1f8 async_hyperliquid.errors.TransportPhase:3
+#: of
+msgid ""
+"``CONNECT``: the request was never written; no connection was established"
+" (refused, DNS or TLS failure, connect timeout, invalid URL). "
+"``REJECTED``: the venue answered with a definite refusal (an HTTP 4xx "
+"status); the request was not processed. ``INDETERMINATE``: the request "
+"may have been written and processed, but no trusted reply arrived (read "
+"timeout, dropped connection, 5xx or 3xx status, unreadable or malformed "
+"reply)."
+msgstr ""
+
+#: ../../reference/errors.rst:8 a457007613034c39be7ca567c9f9566a
 msgid ""
 "``HttpError`` can occur on unsigned Info calls. For signed calls, "
 "ambiguous timeout, HTTP, and protocol failures are converted to "
 "``IndeterminateActionError`` so applications do not mistake them for "
 "confirmed rejections. See :doc:`../howto/lifecycle-reconciliation`."
 msgstr ""
-"``HttpError`` 可能出现在未签名的 Info 调用中。对于已签名调用，含糊的超时、HTTP 和协议失败"
-"会转换为 ``IndeterminateActionError``，以便应用程序不会将其误认为已确认的拒绝。"
-"请参阅 :doc:`../howto/lifecycle-reconciliation`。"
+"``HttpError`` 可能出现在未签名的 Info 调用中。对于已签名调用，含糊的超时、HTTP 和协议失败会转换为 "
+"``IndeterminateActionError``，以便应用程序不会将其误认为已确认的拒绝。请参阅 :doc:`../howto"
+"/lifecycle-reconciliation`。"
+
+#: ../../reference/errors.rst:13 6fb0e930f12341c4a793ae5754fcf98f
+msgid ""
+"``HttpError``, ``ProtocolError``, and ``IndeterminateActionError`` also "
+"carry ``status`` and ``body`` when a response arrived, and ``HttpError`` "
+"and ``IndeterminateActionError`` carry a ``TransportPhase`` that tells a "
+"request that was never written apart from a venue rejection and an "
+"indeterminate outcome."
+msgstr ""
+"收到响应时，``HttpError``、``ProtocolError`` 和 ``IndeterminateActionError`` 还会携带"
+" ``status`` 和 ``body``；``HttpError`` 和 ``IndeterminateActionError`` 还携带 "
+"``TransportPhase``，用于区分请求从未写出、交易所明确拒绝和结果不确定三种情况。"
+

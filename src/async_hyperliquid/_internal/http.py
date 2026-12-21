@@ -6,15 +6,31 @@ from types import TracebackType
 from typing import Literal, Self, cast
 from urllib.parse import urlsplit
 
-from aiohttp import ClientError, ClientSession, ClientTimeout
+from aiohttp import (
+    ClientConnectorError,
+    ClientError,
+    ClientResponse,
+    ClientSession,
+    ClientTimeout,
+    InvalidURL,
+)
 
-from ..errors import HttpError, ProtocolError
-from ..types import JsonObject, JsonValue
+from ..errors import HttpError, ProtocolError, TransportPhase
+from ..types import (
+    JsonObject,
+    JsonValue,
+    WireEvent,
+    WireHook,
+    WireRequest,
+    WireResponse,
+)
 
 
 _DEFAULT_TIMEOUT = ClientTimeout(total=15, connect=3, sock_read=10)
 _State = Literal["new", "open", "closed"]
 _logger = logging.getLogger(__name__)
+# Error bodies are attached only from what is already buffered, up to this size.
+_MAX_ERROR_BODY = 64 * 1024
 
 
 def _validate_endpoint_url(url: str) -> str:
@@ -37,6 +53,50 @@ def _validate_timeout(timeout: ClientTimeout) -> None:
             raise ValueError("timeout budgets must be finite and greater than zero")
 
 
+def _status_phase(status: int) -> TransportPhase:
+    # A 4xx is the venue (or its edge) refusing the request outright. Anything
+    # else that is not 2xx may come from a proxy after the venue processed it.
+    return (
+        TransportPhase.REJECTED if 400 <= status < 500 else TransportPhase.INDETERMINATE
+    )
+
+
+def _client_error_phase(error: ClientError) -> TransportPhase:
+    # ClientConnectorError covers refused, DNS, TLS and proxy connects: no
+    # request bytes were written. A reused keep-alive connection that fails
+    # raises other ClientError types, which stay indeterminate.
+    if isinstance(error, ClientConnectorError | InvalidURL):
+        return TransportPhase.CONNECT
+    return TransportPhase.INDETERMINATE
+
+
+def _buffered_body(response: ClientResponse) -> bytes | None:
+    # Never wait for the body here: the caller must see the same failure, with
+    # the same latency, as without it. Small error bodies normally arrive with
+    # the headers and are already buffered.
+    try:
+        body = response.content.read_nowait(_MAX_ERROR_BODY)
+    except Exception:  # noqa: BLE001 - the body is best-effort diagnostics
+        return None
+    return body or None
+
+
+async def _cached_body(response: ClientResponse) -> bytes | None:
+    # Called after response.json() failed, which already read the whole body;
+    # read() returns that cached copy without touching the network.
+    try:
+        return await response.read()
+    except Exception:  # noqa: BLE001 - the body is best-effort diagnostics
+        return None
+
+
+def _notify(hook: WireHook, event: WireEvent) -> None:
+    try:
+        hook(event)
+    except Exception:  # noqa: BLE001 - a recording hook must not alter outcomes
+        _logger.warning("wire hook raised; event dropped", exc_info=True)
+
+
 class _HttpTransport:
     def __init__(
         self,
@@ -51,6 +111,7 @@ class _HttpTransport:
         self._timeout = resolved_timeout
         self._owns_session = session is None
         self._state: _State = "new"
+        self.wire_hook: WireHook | None = None
 
     async def open(self) -> None:
         if self._state == "closed":
@@ -93,6 +154,13 @@ class _HttpTransport:
         if session is None or session.closed:
             raise RuntimeError("transport session is closed")
 
+        hook = self.wire_hook
+        if hook is not None:
+            serialized: str | bytes = session.json_serialize(payload)
+            if isinstance(serialized, str):
+                serialized = serialized.encode()
+            _notify(hook, WireRequest(url, serialized))
+
         started = monotonic() if _logger.isEnabledFor(logging.DEBUG) else None
         try:
             async with session.post(
@@ -104,16 +172,28 @@ class _HttpTransport:
                         response.status,
                         (monotonic() - started) * 1_000,
                     )
+                raw: bytes | None = None
+                if hook is not None:
+                    raw = await response.read()
+                    _notify(hook, WireResponse(url, response.status, raw))
                 if not 200 <= response.status < 300:
-                    raise HttpError(response.status)
+                    raise HttpError(
+                        response.status,
+                        phase=_status_phase(response.status),
+                        body=_buffered_body(response) if raw is None else raw or None,
+                    )
 
                 try:
                     decoded: object = await response.json(content_type=None)
                 except (JSONDecodeError, UnicodeDecodeError):
-                    raise ProtocolError("response is not valid JSON") from None
+                    raise ProtocolError(
+                        "response is not valid JSON",
+                        status=response.status,
+                        body=await _cached_body(response),
+                    ) from None
         except TimeoutError:
             raise
-        except ClientError:
-            raise HttpError from None
+        except ClientError as error:
+            raise HttpError(phase=_client_error_phase(error)) from None
 
         return cast(JsonValue, decoded)

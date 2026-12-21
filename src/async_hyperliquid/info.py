@@ -28,7 +28,7 @@ from ._internal.metadata import (
     _market_info,
 )
 from .errors import HyperliquidError, ProtocolError
-from .types import CandleInterval, JsonObject, JsonValue, Network
+from .types import CandleInterval, JsonObject, JsonValue, Network, WireHook
 from .types.info import (
     AccountState,
     ActiveAssetData,
@@ -128,6 +128,20 @@ class InfoClient:
     @property
     def info_url(self) -> str:
         return self._info_url
+
+    @property
+    def wire_hook(self) -> WireHook | None:
+        """Callback that receives every request and response on the transport.
+
+        Off (``None``) by default; see ``AsyncHyperliquid.wire_hook``. An
+        ``InfoClient`` obtained from ``AsyncHyperliquid.info`` shares that
+        client's transport, so setting it here sets it for both.
+        """
+        return self._transport.wire_hook
+
+    @wire_hook.setter
+    def wire_hook(self, hook: WireHook | None) -> None:
+        self._transport.wire_hook = hook
 
     async def open(self) -> None:
         if self._owns_transport:

@@ -2,9 +2,11 @@ import json
 import logging
 import math
 from collections.abc import Sequence
+from dataclasses import dataclass
 from time import time_ns
 from typing import Literal, cast, overload
 
+from aiohttp import ConnectionTimeoutError
 from eth_account.signers.local import LocalAccount
 from eth_utils import is_address, to_normalized_address
 
@@ -37,7 +39,7 @@ from ._internal.signing import (
     _sign_user_action,
     sign_exchange_action,
 )
-from .errors import HttpError, IndeterminateActionError, ProtocolError
+from .errors import HttpError, IndeterminateActionError, ProtocolError, TransportPhase
 from .types import (
     AgentAbstraction,
     Builder,
@@ -96,7 +98,7 @@ from .types.exchange import (
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["ExchangeClient"]
+__all__ = ["ExchangeClient", "PreparedAction"]
 
 _HYPE_DECIMALS = 8
 _USD_DECIMALS = 6
@@ -110,6 +112,83 @@ _ROOT_SCOPED_ACTIONS = frozenset(
     }
 )
 _ACTION_SCOPED_TRANSFERS = frozenset({"sendAsset", "usdClassTransfer"})
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedAction[R: ActionResponse]:
+    """An encoded L1 action, ready to sign and send with a caller-chosen nonce.
+
+    Produced by the ``AsyncHyperliquid.prepare_*`` methods, which resolve
+    assets, round prices and sizes, and read metadata or mid prices as needed.
+    ``ExchangeClient.send_prepared`` then signs ``action`` unchanged and makes
+    exactly one HTTP request. ``action`` is the JSON object that is signed
+    and sent; treat it as read-only. ``response_type`` is the acknowledgement
+    type the Exchange answers with.
+    """
+
+    action: ExchangeAction
+    response_type: ResponseType
+
+
+def _order_action(
+    orders: Sequence[EncodedOrder], grouping: OrderGrouping, builder: Builder | None
+) -> PreparedAction[PlaceOrderResponse]:
+    encoded = list(orders)
+    if not encoded:
+        raise ValueError("orders must not be empty")
+    action: OrderAction = {
+        "type": "order",
+        "orders": encoded,
+        "grouping": grouping.value,
+    }
+    if builder is not None:
+        action["builder"] = EncodedBuilder(
+            b=builder.address.lower(), f=builder.fee_tenths_bps
+        )
+    return PreparedAction(action, "order")
+
+
+def _cancel_action(
+    cancels: Sequence[EncodedCancel], *, fast: bool
+) -> PreparedAction[CancelOrderResponse]:
+    encoded = list(cancels)
+    if not encoded:
+        raise ValueError("orders must not be empty")
+    action = CancelAction(type="cancel", cancels=encoded)
+    if fast:
+        # Hyperliquid rejects actions hashed with f=false, so only send f=true.
+        action["f"] = True
+    return PreparedAction(action, "cancel")
+
+
+def _cancel_by_cloid_action(
+    cancels: Sequence[EncodedCancelByCloid], *, fast: bool
+) -> PreparedAction[CancelOrderResponse]:
+    encoded = list(cancels)
+    if not encoded:
+        raise ValueError("orders must not be empty")
+    action = CancelByCloidAction(type="cancelByCloid", cancels=encoded)
+    if fast:
+        action["f"] = True
+    return PreparedAction(action, "cancel")
+
+
+def _update_leverage_action(
+    asset: int, leverage: int, *, is_cross: bool
+) -> PreparedAction[DefaultActionResponse]:
+    action = UpdateLeverageAction(
+        type="updateLeverage", asset=asset, isCross=is_cross, leverage=leverage
+    )
+    return PreparedAction(action, "default")
+
+
+def _failure_phase(error: TimeoutError | HttpError | ProtocolError) -> TransportPhase:
+    if isinstance(error, HttpError):
+        return error.phase or TransportPhase.INDETERMINATE
+    if isinstance(error, ConnectionTimeoutError):
+        # aiohttp's connect-phase timeout: no connection, nothing written.
+        return TransportPhase.CONNECT
+    return TransportPhase.INDETERMINATE
 
 
 class ExchangeClient:
@@ -256,8 +335,14 @@ class ExchangeClient:
                 self._exchange_url, cast(JsonObject, envelope)
             )
             return expect_action_response(value, expected_type)
-        except (TimeoutError, HttpError, ProtocolError):
-            raise IndeterminateActionError(str(action_type), nonce) from None
+        except (TimeoutError, HttpError, ProtocolError) as error:
+            raise IndeterminateActionError(
+                str(action_type),
+                nonce,
+                phase=_failure_phase(error),
+                status=None if isinstance(error, TimeoutError) else error.status,
+                body=None if isinstance(error, TimeoutError) else error.body,
+            ) from None
 
     @overload
     async def _submit_action(
@@ -339,6 +424,49 @@ class ExchangeClient:
             vault_address=vault_address,
             expires_after=expires_after,
         )
+
+    async def send_prepared[R: ActionResponse](
+        self,
+        prepared: PreparedAction[R],
+        *,
+        nonce: int,
+        expires_after: int | None = None,
+    ) -> R:
+        """Sign ``prepared`` with ``nonce`` and send it in one HTTP request.
+
+        No metadata is read and nothing is rounded: the action is signed and
+        posted exactly as prepared. ``nonce`` is used as given; later
+        clock-based nonces from this client stay above it. Failures after
+        signing raise ``IndeterminateActionError`` like every other signed
+        action; see its ``phase`` for whether the request was written.
+        """
+        if type(nonce) is not int:
+            raise TypeError("nonce must be an int")
+        if nonce < 0:
+            raise ValueError("nonce must not be negative")
+        self._last_nonce = max(self._last_nonce, nonce)
+        action = prepared.action
+        action_type = cast(str, cast(JsonObject, action)["type"])
+        vault_address = (
+            None if action_type in _ROOT_SCOPED_ACTIONS else self._vault_address
+        )
+        signature = sign_exchange_action(
+            self._account,
+            cast(JsonObject, action),
+            vault_address,
+            nonce,
+            self._network.signature_source,
+            expires_after,
+        )
+        response = await self._post_envelope(
+            action,
+            signature,
+            nonce,
+            prepared.response_type,
+            vault_address=vault_address,
+            expires_after=expires_after,
+        )
+        return cast(R, response)
 
     async def _submit_user_action(
         self, action: JsonObject, spec: _UserSigningSpec, nonce: int

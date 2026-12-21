@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from dataclasses import dataclass
 from enum import StrEnum
 from re import fullmatch
 from typing import Literal, Self, TypeAlias
@@ -88,3 +90,31 @@ class Cloid(str):
         if value < 0 or value >= 1 << 128:
             raise ValueError("client order ID integer must fit in 16 bytes")
         return cls(f"{value:#034x}")
+
+
+@dataclass(frozen=True, slots=True)
+class WireRequest:
+    """A request body as handed to the HTTP client, for a ``WireHook``.
+
+    ``body`` is the JSON payload serialized by the session's own JSON
+    serializer, so it equals the bytes put on the wire.
+    """
+
+    url: str
+    body: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class WireResponse:
+    """A response as received, for a ``WireHook``.
+
+    ``body`` holds the complete raw response body.
+    """
+
+    url: str
+    status: int
+    body: bytes
+
+
+WireEvent: TypeAlias = WireRequest | WireResponse
+WireHook: TypeAlias = Callable[[WireEvent], None]

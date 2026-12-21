@@ -673,3 +673,42 @@ async def test_close_positions(sub_hl: AsyncHyperliquid) -> None:
 async def test_close_all_positions(sub_hl: AsyncHyperliquid) -> None:
     response = await sub_hl.close_all_positions()
     assert response is None or response["status"] == "ok"
+
+
+async def test_send_prepared(sub_hl: AsyncHyperliquid) -> None:
+    """Prepared order, cancel and leverage actions accept the caller's nonce."""
+    cloid = Cloid.from_int(uuid4().int)
+    by_cloid = await _limit_request(sub_hl, "BTC")
+    by_cloid["cloid"] = cloid
+    by_oid = await _limit_request(sub_hl, "BTC")
+    cancels: list[CancelOrder] = []
+    try:
+        prepared = await sub_hl.prepare_orders((by_cloid, by_oid))
+        nonce = sub_hl.exchange._next_nonce()
+        placed = await sub_hl.send_prepared(prepared, nonce=nonce)
+        cancels.extend(_grouped_order_cancels(placed, 2))
+        assert len(cancels) == 2
+
+        cancel_by_cloid = await sub_hl.prepare_cancels_by_cloid(
+            (CancelByCloid("BTC", cloid),)
+        )
+        response = await sub_hl.send_prepared(
+            cancel_by_cloid, nonce=sub_hl.exchange._next_nonce()
+        )
+        assert response["status"] == "ok", response
+        cancels.pop(0)
+
+        cancel = await sub_hl.prepare_cancels(tuple(cancels))
+        response = await sub_hl.send_prepared(
+            cancel, nonce=sub_hl.exchange._next_nonce()
+        )
+        assert response["status"] == "ok", response
+        cancels.clear()
+
+        leverage = await sub_hl.prepare_update_leverage("BTC", 1, is_cross=False)
+        response = await sub_hl.exchange.send_prepared(
+            leverage, nonce=sub_hl.exchange._next_nonce()
+        )
+        assert response["status"] == "ok", response
+    finally:
+        await _cancel(sub_hl, cancels)

@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-21
+
+### Added
+
+- Add a two-step submit path for orders, cancels by order ID, cancels by client
+  order ID, and leverage updates. `prepare_orders()`, `prepare_cancels()`,
+  `prepare_cancels_by_cloid()`, and `prepare_update_leverage()` resolve assets,
+  round, and may read metadata or mid prices, returning a `PreparedAction`
+  without signing. `send_prepared(prepared, nonce=..., expires_after=...)` (on
+  `AsyncHyperliquid` and `ExchangeClient`) signs with the caller's nonce and
+  makes exactly one HTTP request, with no metadata read and no rounding. Later
+  clock-based nonces from the same client stay above a passed nonce.
+- Add `TransportPhase` and `phase`, `status`, and `body` attributes so a caller
+  can tell a request that was never written (`CONNECT`) from a venue rejection
+  (`REJECTED`, HTTP 4xx) and an indeterminate outcome (`INDETERMINATE`).
+  `HttpError` and `IndeterminateActionError` carry all three; `ProtocolError`
+  carries `status` and the raw `body` when a 2xx reply is not valid JSON. Error
+  bodies are attached only from data already received, so no failure waits
+  longer than before; bodies never appear in messages.
+- Add `async_hyperliquid.rounding` with `round_price()`, `round_size()`, and
+  `RoundingMode` (`DOWN`, `UP`, `NEAREST`) on `Decimal`, following the venue
+  rules: five significant figures, at most `6 - szDecimals` decimals for
+  perpetuals (`8 - szDecimals` for spot), integers always valid.
+- Add an opt-in `wire_hook` on `AsyncHyperliquid` and `InfoClient` that receives
+  each serialized request (`WireRequest`) and each raw response
+  (`WireResponse`), for recording test cassettes. It is off by default.
+
+### Unchanged
+
+- Existing write methods, their signatures, request bytes, results, and
+  exception types and chains are unchanged for callers that pass none of the
+  new arguments; `tests/unit/test_write_wire_compat.py` checks them against a
+  baseline captured from 1.3.0. Order methods keep their float rounding to
+  nearest.
+
 ## [1.3.0] - 2026-11-09
 
 ### Added

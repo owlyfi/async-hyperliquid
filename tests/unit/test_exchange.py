@@ -1061,3 +1061,232 @@ async def test_hip3_liquidator_transfer_rejects_invalid_notional(amount: float) 
         await client.hip3_liquidator_transfer("xyz", amount)
 
     assert transport.requests == []
+
+
+# Prepared actions and caller-chosen nonces.
+
+PREPARED_NONCE = NONCE + 123_456
+
+
+class _FailingTransport:
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+        self.requests: list[tuple[str, JsonObject]] = []
+
+    async def post_json(self, url: str, payload: JsonObject) -> JsonValue:
+        self.requests.append((url, deepcopy(payload)))
+        raise self.error
+
+
+@pytest.mark.parametrize("vault_address", [None, VAULT_ADDRESS])
+@pytest.mark.parametrize(
+    "workflow",
+    [
+        "place_orders",
+        "market_orders",
+        "cancel_orders",
+        "fast_cancel_orders",
+        "cancel_orders_by_cloid",
+        "update_leverage",
+    ],
+)
+async def test_prepared_send_matches_the_existing_write_byte_for_byte(
+    monkeypatch: pytest.MonkeyPatch, workflow: str, vault_address: str | None
+) -> None:
+    """prepare_* plus send_prepared(nonce=N) equals the old method at clock N."""
+    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
+    cloid = Cloid.from_int(7)
+    orders = (
+        order_request("BTC", True, 0.0123456, 95_123.456),
+        order_request("ETH", False, 0.2, 2_000, ro=True),
+    )
+    markets = (
+        order_request("BTC", True, 0.01, 0, is_market=True),
+        order_request("ETH", False, 0.5, 0, is_market=True, slippage=0.01),
+    )
+    builder = Builder("0xABCDEFabcdefABCDEFabcdefABCDEFabcdefABCD", 10)
+    cancels = (CancelOrder("BTC", 11), CancelOrder("ETH", 12))
+    cloid_cancels = (CancelByCloid("BTC", cloid), CancelByCloid("@182", cloid))
+    response = (
+        load_exchange_response("order_resting")
+        if workflow in {"place_orders", "market_orders"}
+        else DEFAULT_RESPONSE
+        if workflow == "update_leverage"
+        else load_exchange_response("cancel_success")
+    )
+
+    old_transport = RecordingTransport(response)
+    old = build_client(old_transport, vault_address=vault_address)
+    new_transport = RecordingTransport(response)
+    new = build_client(new_transport, vault_address=vault_address)
+
+    if workflow == "place_orders":
+        old_result = await old.place_orders(
+            orders, builder=builder, expires_after=NONCE + 5
+        )
+        prepared_orders = await new.prepare_orders(orders, builder=builder)
+        new_result = await new.send_prepared(
+            prepared_orders, nonce=NONCE, expires_after=NONCE + 5
+        )
+    elif workflow == "market_orders":
+        old_result = await old.place_orders(markets)
+        new_result = await new.send_prepared(
+            await new.prepare_orders(markets), nonce=NONCE
+        )
+    elif workflow == "cancel_orders":
+        old_result = await old.cancel_orders(cancels)
+        new_result = await new.send_prepared(
+            await new.prepare_cancels(cancels), nonce=NONCE
+        )
+    elif workflow == "fast_cancel_orders":
+        old_result = await old.cancel_orders(cancels, fast=True, expires_after=NONCE)
+        new_result = await new.send_prepared(
+            await new.prepare_cancels(cancels, fast=True),
+            nonce=NONCE,
+            expires_after=NONCE,
+        )
+    elif workflow == "cancel_orders_by_cloid":
+        old_result = await old.cancel_orders_by_cloid(cloid_cancels, fast=True)
+        new_result = await new.send_prepared(
+            await new.prepare_cancels_by_cloid(cloid_cancels, fast=True), nonce=NONCE
+        )
+    else:
+        old_result = await old.update_leverage("ETH", 7, is_cross=False)
+        new_result = await new.send_prepared(
+            await new.prepare_update_leverage("ETH", 7, is_cross=False), nonce=NONCE
+        )
+
+    assert len(old_transport.requests) == len(new_transport.requests) == 1
+    old_url, old_payload = old_transport.requests[0]
+    new_url, new_payload = new_transport.requests[0]
+    assert new_url == old_url
+    assert json.dumps(new_payload) == json.dumps(old_payload)
+    assert new_result == old_result
+
+
+async def test_passed_nonce_is_the_one_signed_and_sent() -> None:
+    """send_prepared signs and sends the caller's nonce, not the clock."""
+    transport = RecordingTransport(load_exchange_response("order_resting"))
+    client = build_client(transport)
+    prepared = await client.prepare_orders((order_request("BTC", True, 0.01, 100_000),))
+
+    await client.exchange.send_prepared(prepared, nonce=PREPARED_NONCE)
+
+    _, envelope = transport.requests[0]
+    assert envelope["nonce"] == PREPARED_NONCE
+    expected = sign_exchange_action(
+        Account.from_key("0x" + "11" * 32),
+        cast(JsonObject, prepared.action),
+        None,
+        PREPARED_NONCE,
+        "a",
+        None,
+    )
+    assert envelope["signature"] == expected
+    # Later clock-based nonces from the same client stay above it.
+    assert client.exchange._last_nonce == PREPARED_NONCE
+    assert client.exchange._next_nonce() > PREPARED_NONCE
+
+
+async def test_send_prepared_with_cold_metadata_makes_one_request_and_no_rounding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A cold client sends a prepared action as-is, in exactly one request."""
+    import async_hyperliquid._internal.encoding as encoding_module
+    from async_hyperliquid.exchange import PreparedAction
+    from async_hyperliquid.types import PlaceOrderResponse, TimeInForce
+    from async_hyperliquid.types.exchange import OrderAction
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("send_prepared must not round")
+
+    monkeypatch.setattr(encoding_module, "_normalize_price", forbidden)
+    monkeypatch.setattr(encoding_module, "_normalize_size", forbidden)
+    transport = RecordingTransport(load_exchange_response("order_resting"))
+    client = AsyncHyperliquid(ADDRESS, "0x" + "11" * 32)
+    client._transport = cast(_HttpTransport, transport)
+    client.info._transport = cast(_HttpTransport, transport)
+    client.exchange._transport = cast(_HttpTransport, transport)
+    action: OrderAction = {
+        "type": "order",
+        "orders": [
+            {
+                "a": 0,
+                "b": True,
+                "p": "95123.456789",
+                "s": "0.0123456789",
+                "r": False,
+                "t": {"limit": {"tif": TimeInForce.GTC.value}},
+            }
+        ],
+        "grouping": "na",
+    }
+    prepared = PreparedAction[PlaceOrderResponse](deepcopy(action), "order")
+    assert client.info._metadata is None
+
+    response = await client.send_prepared(prepared, nonce=PREPARED_NONCE)
+
+    assert response == load_exchange_response("order_resting")
+    assert len(transport.requests) == 1
+    url, envelope = transport.requests[0]
+    assert url == Network.MAINNET.exchange_url
+    assert envelope["action"] == action
+    assert client.info._metadata is None
+
+
+@pytest.mark.parametrize(
+    ("nonce", "error"), [(-1, ValueError), (True, TypeError), (1.5, TypeError)]
+)
+async def test_send_prepared_rejects_invalid_nonces_before_sending(
+    nonce: int, error: type[Exception]
+) -> None:
+    """An invalid nonce fails before signing, without a request."""
+    transport = RecordingTransport(DEFAULT_RESPONSE)
+    client = build_client(transport)
+    prepared = await client.prepare_update_leverage("BTC", 3)
+
+    with pytest.raises(error):
+        await client.send_prepared(prepared, nonce=nonce)
+
+    assert transport.requests == []
+    assert client.exchange._last_nonce == 0
+
+
+async def test_prepare_methods_validate_before_any_lookup() -> None:
+    """Empty batches and bad leverage fail like the existing methods do."""
+    client = build_client(RecordingTransport(DEFAULT_RESPONSE))
+
+    with pytest.raises(ValueError, match="orders must not be empty"):
+        await client.prepare_orders(())
+    with pytest.raises(ValueError, match="orders must not be empty"):
+        await client.prepare_cancels(())
+    with pytest.raises(ValueError, match="orders must not be empty"):
+        await client.prepare_cancels_by_cloid(())
+    with pytest.raises(ValueError, match="leverage must be greater than zero"):
+        await client.prepare_update_leverage("BTC", 0)
+    assert cast(StubInfo, client._info).market_info_calls == 0
+
+
+async def test_send_prepared_failure_after_signing_carries_the_passed_nonce() -> None:
+    """Post-signing failures are wrapped as before, with the caller's nonce."""
+    from async_hyperliquid.errors import (
+        HttpError,
+        IndeterminateActionError,
+        TransportPhase,
+    )
+
+    rejection = HttpError(429, phase=TransportPhase.REJECTED, body=b"rate limited")
+    transport = _FailingTransport(rejection)
+    client = build_client(cast(RecordingTransport, transport))
+    prepared = await client.prepare_cancels((CancelOrder("BTC", 1),))
+
+    with pytest.raises(IndeterminateActionError) as caught:
+        await client.send_prepared(prepared, nonce=PREPARED_NONCE)
+
+    assert len(transport.requests) == 1
+    assert caught.value.nonce == PREPARED_NONCE
+    assert caught.value.action_type == "cancel"
+    assert caught.value.phase is TransportPhase.REJECTED
+    assert (caught.value.status, caught.value.body) == (429, b"rate limited")
+    assert caught.value.__context__ is rejection
+    assert caught.value.__cause__ is None
