@@ -176,6 +176,7 @@ dependencies = [
     { name = "eth-account" },
     { name = "eth-utils" },
     { name = "msgpack" },
+    { name = "yarl" },
 ]
 
 [package.dev-dependencies]
@@ -212,6 +213,7 @@ requires-dist = [
     { name = "eth-account", specifier = ">=0.13.7,<0.14.0" },
     { name = "eth-utils", specifier = ">=5.3.1,<6.0.0" },
     { name = "msgpack", specifier = ">=1.2.1,<2.0.0" },
+    { name = "yarl", specifier = ">=1.17.0,<2.0.0" },
 ]
 
 [package.metadata.requires-dev]

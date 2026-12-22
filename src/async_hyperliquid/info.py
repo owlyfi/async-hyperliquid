@@ -103,9 +103,10 @@ class InfoClient:
         info_url: str | None = None,
         session: ClientSession | None = None,
         timeout: ClientTimeout | None = None,
+        egress: str | None = None,
     ) -> None:
         self._configure(
-            transport=_HttpTransport(session=session, timeout=timeout),
+            transport=_HttpTransport(session=session, timeout=timeout, egress=egress),
             info_url=network.info_url if info_url is None else info_url,
             owns_transport=True,
         )

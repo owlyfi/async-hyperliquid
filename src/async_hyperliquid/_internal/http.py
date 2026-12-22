@@ -1,4 +1,5 @@
 import inspect
+from ipaddress import IPv6Address, ip_address
 from json import JSONDecodeError
 import logging
 import math
@@ -10,11 +11,14 @@ from urllib.parse import urlsplit
 from aiohttp import (
     ClientConnectorError,
     ClientError,
+    ClientHttpProxyError,
     ClientResponse,
     ClientSession,
     ClientTimeout,
     InvalidURL,
+    TCPConnector,
 )
+from yarl import URL
 
 from ..errors import HttpError, ProtocolError, TransportPhase
 from ..types import (
@@ -45,6 +49,56 @@ def _validate_endpoint_url(url: str) -> str:
     return url
 
 
+def _parse_proxy(value: str) -> URL | None:
+    # yarl drops surrounding whitespace and control characters; refuse them.
+    if " " in value or not value.isprintable():
+        return None
+    try:
+        url = URL(value)
+        # aiohttp encodes proxy credentials as Latin-1 when it connects.
+        f"{url.user or ''}{url.password or ''}".encode("latin-1")
+    except ValueError:
+        return None
+    # An unescaped "/", "?" or "#" in a password ends the authority early and
+    # would send traffic to a wrong host, so nothing may follow the authority.
+    valid = (
+        url.scheme in {"http", "https"}
+        and url.host
+        and url.port
+        and ":" not in (url.user or "")
+        and url.path in {"", "/"}
+        and not url.query_string
+        and not url.fragment
+    )
+    return url if valid else None
+
+
+def _parse_source_ip(value: str) -> str | None:
+    try:
+        address = ip_address(value)
+    except ValueError:
+        return None
+    # aiohttp binds without a scope ID, so a scoped address can never work.
+    if isinstance(address, IPv6Address) and address.scope_id is not None:
+        return None
+    return str(address)
+
+
+def _parse_egress(egress: str) -> URL | str:
+    """Return the proxy URL, or the source IP address as text."""
+    parsed: URL | str | None = None
+    if isinstance(egress, str):
+        parsed = _parse_proxy(egress) if "://" in egress else _parse_source_ip(egress)
+    if parsed is None:
+        # Raised outside any handler and without the value: a proxy URL may
+        # carry a password, and a chained parser error would repeat it.
+        raise ValueError(
+            "egress must be an http:// or https:// proxy URL "
+            "or a local source IP address"
+        )
+    return parsed
+
+
 def _validate_timeout(timeout: ClientTimeout) -> None:
     total = timeout.total
     if total is None or not math.isfinite(total) or total <= 0:
@@ -68,7 +122,12 @@ def _client_error_phase(error: ClientError, *, owns_session: bool) -> TransportP
     # raises other ClientError types, which stay indeterminate. A borrowed
     # session may carry retrying middleware whose first attempt was written,
     # so only a session this transport created can report CONNECT.
-    if owns_session and isinstance(error, ClientConnectorError | InvalidURL):
+    # ClientHttpProxyError means the proxy refused to open the tunnel for an
+    # HTTPS request, which is therefore still unwritten. For a plain HTTP
+    # request the proxy's answer is an ordinary response, not an exception.
+    if owns_session and isinstance(
+        error, ClientConnectorError | ClientHttpProxyError | InvalidURL
+    ):
         return TransportPhase.CONNECT
     return TransportPhase.INDETERMINATE
 
@@ -120,12 +179,16 @@ class _HttpTransport:
         *,
         session: ClientSession | None = None,
         timeout: ClientTimeout | None = None,
+        egress: str | None = None,
     ) -> None:
+        if session is not None and egress is not None:
+            raise ValueError("session and egress cannot both be given")
         resolved_timeout = timeout or _DEFAULT_TIMEOUT
         _validate_timeout(resolved_timeout)
 
         self._session = session
         self._timeout = resolved_timeout
+        self._egress = None if egress is None else _parse_egress(egress)
         self._owns_session = session is None
         self._state: _State = "new"
         self._wire_hook: WireHook | None = None
@@ -142,6 +205,18 @@ class _HttpTransport:
     def wire_hook(self, hook: WireHook | None) -> None:
         self._wire_hook = _validate_hook(hook)
 
+    def _create_session(self) -> ClientSession:
+        egress = self._egress
+        if egress is None:
+            return ClientSession()
+        if isinstance(egress, URL):
+            return ClientSession(proxy=egress)
+        return ClientSession(connector=TCPConnector(local_addr=(egress, 0)))
+
+    def _proxy_has_credentials(self) -> bool:
+        egress = self._egress
+        return isinstance(egress, URL) and bool(egress.user or egress.password)
+
     async def open(self) -> None:
         if self._state == "closed":
             raise RuntimeError("transport is closed")
@@ -149,7 +224,7 @@ class _HttpTransport:
             return
 
         if self._session is None:
-            self._session = ClientSession()
+            self._session = self._create_session()
         elif self._session.closed:
             raise RuntimeError("borrowed session is closed")
         self._state = "open"
@@ -190,6 +265,7 @@ class _HttpTransport:
                 serialized = serialized.encode()
             _notify(hook, WireRequest(url, serialized))
 
+        failure: HttpError | None = None
         started = monotonic() if _logger.isEnabledFor(logging.DEBUG) else None
         try:
             async with session.post(
@@ -229,8 +305,15 @@ class _HttpTransport:
         except TimeoutError:
             raise
         except ClientError as error:
-            raise HttpError(
+            failure = HttpError(
                 phase=_client_error_phase(error, owns_session=self._owns_session)
-            ) from None
+            )
+            if not self._proxy_has_credentials():
+                raise failure from None
+        if failure is not None:
+            # The repr of some aiohttp errors includes the proxy URL or the
+            # Proxy-Authorization header. Raising outside the handler keeps
+            # that error, and so the password, out of __context__.
+            raise failure
 
         return cast(JsonValue, decoded)

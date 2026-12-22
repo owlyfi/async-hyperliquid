@@ -334,7 +334,13 @@ async def test_self_hosted_info_url_receives_unsigned_info_payload_only() -> Non
 
 def test_public_info_client_has_no_signing_capability_or_dependency() -> None:
     signature = inspect.signature(InfoClient)
-    assert tuple(signature.parameters) == ("network", "info_url", "session", "timeout")
+    assert tuple(signature.parameters) == (
+        "network",
+        "info_url",
+        "session",
+        "timeout",
+        "egress",
+    )
     assert "address" not in signature.parameters
     assert "signing_key" not in signature.parameters
     assert not hasattr(InfoClient, "exchange")
