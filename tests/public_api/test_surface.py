@@ -27,6 +27,7 @@ def test_root_constructor_is_explicit_and_creates_no_async_resource() -> None:
         "session",
         "timeout",
         "dexs",
+        "egress",
     )
     assert parameters["account_address"].kind is Parameter.POSITIONAL_OR_KEYWORD
     assert parameters["signing_key"].kind is Parameter.POSITIONAL_OR_KEYWORD

@@ -50,6 +50,14 @@ body already received when a response arrived. The original failure stays in
 ``__context__``. Timeouts reach Info callers as the native ``TimeoutError``
 without a phase; only ``IndeterminateActionError`` maps a timeout to a phase.
 
+With a proxy ``egress``, ``CONNECT`` also covers a proxy that cannot be reached,
+refuses the ``CONNECT`` tunnel for an HTTPS request, or fails the TLS handshake
+inside it: the signed request was not written in any of these cases. A tunnel
+that is dropped without an answer is reported as ``INDETERMINATE``. Once the proxy
+has received the request itself, a failure is never ``CONNECT``. When the proxy
+URL has credentials, ``HttpError`` does not keep the original failure in
+``__context__``, because that error can contain the password.
+
 Reconcile before replacement
 ----------------------------
 

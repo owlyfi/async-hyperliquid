@@ -5,12 +5,13 @@ class TransportPhase(StrEnum):
     """How far a failed request got, as far as the client can tell.
 
     ``CONNECT``: the request was never written; no connection was established
-    (refused, DNS or TLS failure, invalid URL, and, on signed actions, a
+    (refused, DNS or TLS failure, invalid URL, a proxy that cannot be reached
+    or refuses the tunnel for an HTTPS request, and, on signed actions, a
     connect timeout). Reported only when the client created its own HTTP
     session: with a caller-supplied session, retrying middleware could have
     written an earlier attempt, so the same failures are ``INDETERMINATE``.
-    ``REJECTED``: the venue or something in front of it (a load balancer or
-    CDN) answered with an HTTP 4xx status. That the request was not processed
+    ``REJECTED``: the venue or something in front of it (a load balancer, CDN
+    or proxy) answered with an HTTP 4xx status. That the request was not processed
     is an inference from the status, not a guarantee from the venue.
     ``INDETERMINATE``: the request may have been written and processed, but no
     trusted reply arrived (read timeout, dropped connection, 5xx or 3xx status,

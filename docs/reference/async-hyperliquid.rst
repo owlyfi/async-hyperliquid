@@ -18,7 +18,8 @@ precision, or positions. Use ``.info`` for reads and ``.exchange`` for the
 Info-independent actions listed in :doc:`exchange-client`.
 
 * Use the client as an async context manager, or pair ``open()`` with
-  ``close()``. The root client owns the shared HTTP transport.
+  ``close()``. The root client owns the shared HTTP transport. ``egress`` selects
+  a proxy or source address for it; see :doc:`../howto/routing`.
 * Public amounts, prices, and sizes are human-readable ``float`` values. The
   client resolves venue metadata before encoding; consult
   :doc:`../howto/markets` for accepted coin names and precision behavior.

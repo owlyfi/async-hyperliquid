@@ -184,6 +184,7 @@ class AsyncHyperliquid:
         session: ClientSession | None = None,
         timeout: ClientTimeout | None = None,
         dexs: tuple[str, ...] = ("",),
+        egress: str | None = None,
     ) -> None:
         from eth_account import Account
 
@@ -194,7 +195,7 @@ class AsyncHyperliquid:
 
         from .exchange import ExchangeClient
 
-        transport = _HttpTransport(session=session, timeout=timeout)
+        transport = _HttpTransport(session=session, timeout=timeout, egress=egress)
         self._transport = transport
         self._info = InfoClient._from_transport(
             transport, info_url=network.info_url if info_url is None else info_url

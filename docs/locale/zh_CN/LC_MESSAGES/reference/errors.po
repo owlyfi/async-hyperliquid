@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:31+0900\n"
+"POT-Creation-Date: 2026-12-22 11:59+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,15 +18,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/errors.rst:2 eb1171145b964f2cb31795b11f4a5e88
+#: ../../reference/errors.rst:2 0ea7cd0ac8e84a54bf1a569ea8d39b58
 msgid "Errors"
 msgstr "错误"
 
-#: 823ab72bf6e94c21ab2f1e7176bef483 async_hyperliquid.errors.HttpError:1 of
+#: 2814369fde8b4c22abf1a2890eccc102 async_hyperliquid.errors.HttpError:1 of
 msgid "An HTTP request failure or non-success response."
 msgstr ""
 
-#: 9227fd503a1342b3b11b61da2d4d32d4 async_hyperliquid.errors.HttpError:3 of
+#: async_hyperliquid.errors.HttpError:3 cdeb4178009046b4abd382260be9a57e of
 msgid ""
 "``status`` is the HTTP status when a response arrived. ``phase`` tells a "
 "request that was never written apart from a 4xx answer and an "
@@ -40,17 +40,17 @@ msgstr ""
 "``TransportPhase``）；只有在传输层之外构造该异常时它才为 ``None``。``body`` "
 "保存抛出异常时已经收到的响应体（至多 64 KiB），否则为 ``None``；客户端不会为它额外等待，它也绝不会出现在异常消息中。"
 
-#: a66d4e16029e4f73a65c3e40e4c50906 async_hyperliquid.errors.HyperliquidError:1
+#: 982b6e2dda4f4e838e2a4ca4bda902a5 async_hyperliquid.errors.HyperliquidError:1
 #: of
 msgid "Base exception for failures reported by async-hyperliquid."
 msgstr ""
 
-#: 3217cb0496dd45f7a19690e8e5d2505f
+#: 5432de9f033b4aca9f4233b308fa67ed
 #: async_hyperliquid.errors.IndeterminateActionError:1 of
 msgid "A signed action may have reached the exchange without a trusted reply."
 msgstr ""
 
-#: a849df7f9cf04768b7ef606b070479a4
+#: 0783284259134adcbec43ccd2b22a2d4
 #: async_hyperliquid.errors.IndeterminateActionError:3 of
 msgid ""
 "Raised for every transport or protocol failure after signing; the "
@@ -66,11 +66,11 @@ msgstr ""
 "回复（据此推断未被处理，但不保证），``INDETERMINATE`` 表示可能已被处理。收到响应时，``status`` 和 ``body`` "
 "携带 HTTP 状态码和响应体字节。"
 
-#: 8768906cde8544b396ab3e9b04576f61 async_hyperliquid.errors.ProtocolError:1 of
+#: 4bc36d9d5a95498f873e9f3e3f7d8c37 async_hyperliquid.errors.ProtocolError:1 of
 msgid "A response that does not match the Hyperliquid JSON protocol."
 msgstr ""
 
-#: async_hyperliquid.errors.ProtocolError:3 b5805b7992bc4e15a6bc66162016d8cb of
+#: 06fff605331846f693762aa81901454f async_hyperliquid.errors.ProtocolError:3 of
 msgid ""
 "When the reply could not be decoded as JSON, ``status`` and ``body`` hold"
 " the HTTP status and raw body bytes; otherwise both are ``None``. Neither"
@@ -79,33 +79,29 @@ msgstr ""
 "当回复无法解码为 JSON 时，``status`` 和 ``body`` 保存 HTTP 状态码和原始响应体字节；否则两者均为 "
 "``None``。两者都不会出现在异常消息中。"
 
-#: 07de2a446d264e6190bf1ac9c8cecc96 async_hyperliquid.errors.TransportPhase:1
+#: 1cd482c2de5a4385a866dc55a1ef787e async_hyperliquid.errors.TransportPhase:1
 #: of
 msgid "How far a failed request got, as far as the client can tell."
 msgstr "就客户端所能判断的范围而言，一个失败的请求进行到了哪一步。"
 
-#: async_hyperliquid.errors.TransportPhase:3 cf0562c1b9424bd1886223cd78434c91
+#: async_hyperliquid.errors.TransportPhase:3 dafcc7a8c6d64820a478bdaa806b81b0
 #: of
 msgid ""
 "``CONNECT``: the request was never written; no connection was established"
-" (refused, DNS or TLS failure, invalid URL, and, on signed actions, a "
-"connect timeout). Reported only when the client created its own HTTP "
-"session: with a caller-supplied session, retrying middleware could have "
-"written an earlier attempt, so the same failures are ``INDETERMINATE``. "
-"``REJECTED``: the venue or something in front of it (a load balancer or "
-"CDN) answered with an HTTP 4xx status. That the request was not processed"
-" is an inference from the status, not a guarantee from the venue. "
-"``INDETERMINATE``: the request may have been written and processed, but "
-"no trusted reply arrived (read timeout, dropped connection, 5xx or 3xx "
-"status, unreadable or malformed reply)."
-msgstr ""
-"``CONNECT``：请求从未写出，连接未建立（被拒绝、DNS 或 TLS 失败、URL 无效，以及签名动作上的连接超时）。只有当客户端自己创建"
-" HTTP session 时才会报告：对于调用方提供的 session，重试中间件可能已写出之前的某次尝试，因此同样的失败会报告为 "
-"``INDETERMINATE``。``REJECTED``：交易所或其前置层（负载均衡或 CDN）返回了 HTTP "
-"4xx。“请求未被处理”是根据状态码做出的推断，而不是交易所的保证。``INDETERMINATE``：请求可能已经写出并被处理，但没有收到可信的回复（读超时、连接断开、5xx"
-" 或 3xx 状态、无法读取或格式错误的回复）。"
+" (refused, DNS or TLS failure, invalid URL, a proxy that cannot be "
+"reached or refuses the tunnel for an HTTPS request, and, on signed "
+"actions, a connect timeout). Reported only when the client created its "
+"own HTTP session: with a caller-supplied session, retrying middleware "
+"could have written an earlier attempt, so the same failures are "
+"``INDETERMINATE``. ``REJECTED``: the venue or something in front of it (a"
+" load balancer, CDN or proxy) answered with an HTTP 4xx status. That the "
+"request was not processed is an inference from the status, not a "
+"guarantee from the venue. ``INDETERMINATE``: the request may have been "
+"written and processed, but no trusted reply arrived (read timeout, "
+"dropped connection, 5xx or 3xx status, unreadable or malformed reply)."
+msgstr "``CONNECT``：请求从未写出，连接未建立（被拒绝、DNS 或 TLS 失败、URL 无效、代理无法连接或拒绝为 HTTPS 请求建立隧道，以及签名动作上的连接超时）。只有当客户端自己创建 HTTP session 时才会报告：对于调用方提供的 session，重试中间件可能已写出之前的某次尝试，因此同样的失败会报告为 ``INDETERMINATE``。``REJECTED``：交易所或其前置层（负载均衡、CDN 或代理）返回了 HTTP 4xx。“请求未被处理”是根据状态码做出的推断，而不是交易所的保证。``INDETERMINATE``：请求可能已经写出并被处理，但没有收到可信的回复（读超时、连接断开、5xx 或 3xx 状态、无法读取或格式错误的回复）。"
 
-#: 15d8b94a06bb44adaa28038840b12d49 async_hyperliquid.errors.TransportPhase:15
+#: 00d9e736c37e47d289e68238df972153 async_hyperliquid.errors.TransportPhase:16
 #: of
 msgid ""
 "A timeout is raised by the transport as the native ``TimeoutError``, "
@@ -116,7 +112,7 @@ msgstr ""
 "传输层以原生 ``TimeoutError`` 抛出超时，它不携带 phase；因此 Info 调用上的连接超时表现为 "
 "``TimeoutError``。只有 ``IndeterminateActionError`` 会把签名后的超时映射为 phase。"
 
-#: ../../reference/errors.rst:8 d1ada89f887d47c18e6d214fb21dee19
+#: ../../reference/errors.rst:8 a6085299c8cd48358d1865c53366e22f
 msgid ""
 "``HttpError`` can occur on unsigned Info calls. For signed calls, "
 "ambiguous timeout, HTTP, and protocol failures are converted to "
@@ -127,7 +123,7 @@ msgstr ""
 "``IndeterminateActionError``，以便应用程序不会将其误认为已确认的拒绝。请参阅 :doc:`../howto"
 "/lifecycle-reconciliation`。"
 
-#: ../../reference/errors.rst:13 e464b9752f584e6092e5b6ea5aafcd0d
+#: ../../reference/errors.rst:13 812abec389d34548a5ac1f060c5fa3e3
 msgid ""
 "``HttpError``, ``ProtocolError``, and ``IndeterminateActionError`` also "
 "carry ``status`` and ``body`` when a response arrived, and ``HttpError`` "
@@ -141,3 +137,4 @@ msgstr ""
 " ``status`` 和 ``body``；``HttpError`` 和 ``IndeterminateActionError`` 还携带 "
 "``TransportPhase``，用于区分请求从未写出、HTTP 4xx 回复和结果不确定三种情况。只有客户端自己持有的 session "
 "才会报告 ``CONNECT``，``REJECTED`` 是根据状态码做出的推断，而不是交易所的保证。"
+
