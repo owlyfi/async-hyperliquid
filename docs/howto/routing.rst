@@ -48,6 +48,41 @@ Reconcile signed outcomes through an independently trusted Info endpoint.
 ``expires_after`` is available only on methods whose protocol supports it and
 does not add expiry to user-signed fund actions.
 
+Proxy or source address
+-----------------------
+
+``AsyncHyperliquid`` and ``InfoClient`` accept an optional keyword ``egress``
+that decides how the session they create leaves the host:
+
+.. code-block:: python
+
+   AsyncHyperliquid(address, key, egress="http://user:password@proxy.example:8080")
+   InfoClient(egress="192.0.2.10")
+
+* A value with a scheme is an ``http://`` or ``https://`` proxy URL. Every
+  request of the session goes through that proxy; requests to HTTPS endpoints use
+  a ``CONNECT`` tunnel. Percent-encode special characters in the user name and
+  password. Characters outside Latin-1 are not supported there.
+* Anything else is a local source IPv4 or IPv6 address without a scope ID. Every
+  connection is bound to it, so only endpoints of the same address family are
+  reachable. An address that is not assigned to the host fails each request while
+  connecting.
+* An invalid value raises ``ValueError`` in the constructor, without repeating
+  the value, because a proxy URL may contain a password.
+* ``session`` and ``egress`` cannot be combined. Configure the proxy or connector
+  on your own session instead.
+
+Without ``egress`` the client connects directly. A session created by the client
+never uses proxy environment variables. DNS lookups use the system resolver and
+are not bound to the source address; behind a proxy, the proxy resolves the
+endpoint name.
+
+The SDK opens no websockets, so ``egress`` covers every request it sends. A
+websocket that the application opens itself needs its own proxy or source address.
+
+:doc:`lifecycle-reconciliation` describes how proxy failures map to a
+``TransportPhase``.
+
 Sessions across origins
 -----------------------
 

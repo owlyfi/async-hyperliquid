@@ -42,6 +42,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each serialized request (`WireRequest`) and each response (`WireResponse`),
   for recording test cassettes. It is off by default, never changes the outcome
   or timing of a failure, and rejects async functions.
+- Add an optional keyword `egress` to `AsyncHyperliquid` and `InfoClient` for
+  the session the client creates itself. A value with a scheme is an `http://`
+  or `https://` proxy URL that every request goes through; anything else is a
+  local source IPv4 or IPv6 address that every connection binds to. An invalid
+  value, or `egress` together with `session`, raises `ValueError` in the
+  constructor, and the message never contains the value. Without `egress` the
+  session is created exactly as before. `CONNECT` also covers an unreachable
+  proxy and a refused `CONNECT` tunnel; a failure after the proxy received the
+  request is never `CONNECT`. `yarl`, already required by `aiohttp`, is now a
+  declared dependency.
 
 ### Unchanged
 

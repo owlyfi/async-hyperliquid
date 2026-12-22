@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 13:04+0900\n"
+"POT-Creation-Date: 2026-12-22 11:59+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,30 +18,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../reference/info-client.rst:2 50a94672f8bd4c84b88bf75b933182f9
+#: ../../reference/info-client.rst:2 459f94f3f5c44a4fa383e8d1f7e22b26
 msgid "InfoClient"
 msgstr ""
 
-#: ../../reference/info-client.rst:5 41dd92f8f7454f21b160300f19ebb825
+#: ../../reference/info-client.rst:5 4c493d8047a84ed882aec86cf8018ce0
 msgid "Shared contract"
 msgstr "共享契约"
 
-#: ../../reference/info-client.rst:7 e3a87e26218e4c408308e3a3e6b09e5e
+#: ../../reference/info-client.rst:7 0f1c1e40dd6e4443acc3e73922f295aa
 msgid ""
 "Info methods return the typed wire shape and do not require credentials. "
 "Account addresses are query parameters; they do not become client state."
 msgstr "Info 方法返回带类型的 wire 结构，且不需要凭据。账户地址是查询参数；不会成为客户端状态。"
 
-#: ../../reference/info-client.rst:10 3723765510234c47833b44339cbd2893
+#: ../../reference/info-client.rst:10 ce664d555be445eba350fa3d2070500b
 msgid ""
 "Use an async context manager, or pair ``open()`` with ``close()``. "
 "Passing an existing ``aiohttp`` session leaves that session owned by the "
-"caller."
-msgstr ""
-"请使用 async 上下文管理器，或配对调用 ``open()`` 与 ``close()``。传入现有 ``aiohttp`` session "
-"时，该 session 仍由调用方所有。"
+"caller. ``egress`` selects a proxy or source address for a session the "
+"client creates; see :doc:`../howto/routing`."
+msgstr "请使用 async 上下文管理器，或配对调用 ``open()`` 与 ``close()``。传入现有 ``aiohttp`` session 时，该 session 仍由调用方所有。``egress`` 为客户端创建的 session 选择代理或源地址；参见 :doc:`../howto/routing`。"
 
-#: ../../reference/info-client.rst:12 e155eacd64184c74be81796b1f48ecec
+#: ../../reference/info-client.rst:13 0eb8120e9d3848328c26e5b3d66eb7ba
 msgid ""
 "Timestamps are integer milliseconds. Numeric fields in protocol-shaped "
 "responses remain strings unless a named convenience method, such as "
@@ -50,7 +49,7 @@ msgstr ""
 "时间戳为整数毫秒。协议结构响应中的数字字段保持为字符串，除非 ``mark_price()`` 或 ``mid_price()`` "
 "等具名便捷方法声明了数字返回类型。"
 
-#: ../../reference/info-client.rst:15 3355f5b4bfb246ab9f3e141ecf30b971
+#: ../../reference/info-client.rst:16 92c82eb0acd049ee975583947bcf49d0
 msgid ""
 "Metadata helpers cache one coherent metadata snapshot. Call "
 "``refresh_metadata()`` when the application explicitly needs fresh "
@@ -59,13 +58,13 @@ msgstr ""
 "元数据 helper 会缓存一个一致的元数据快照。当应用明确需要最新上市信息时调用 ``refresh_metadata()``。分开的 Info"
 " 请求不是原子账户快照。"
 
-#: ../../reference/info-client.rst:18 c17e107566f04c5c91350034d96a9810
+#: ../../reference/info-client.rst:19 4602db451b4b48a8a602ec0a330afaf1
 msgid ""
 "Local argument errors raise ``ValueError``; transport failures and "
 "malformed upstream shapes raise the package exceptions in :doc:`errors`."
 msgstr "本地参数错误会抛出 ``ValueError``；传输失败和上游结构错误会抛出 :doc:`errors` 中的包异常。"
 
-#: ../../reference/info-client.rst:21 59eedd50c9154a63a73210b300aa5e31
+#: ../../reference/info-client.rst:22 43a8d4db654240ee8bc9b5aad37148fb
 msgid ""
 "Use :doc:`../howto/info-queries` to choose an endpoint by task and "
 ":doc:`../howto/markets` for canonical coin names. The signatures below "
@@ -74,28 +73,28 @@ msgstr ""
 "使用 :doc:`../howto/info-queries` 按任务选择端点，并通过 :doc:`../howto/markets` 了解规范 "
 "coin 名称。下方签名仍是参数和返回类型的权威参考。"
 
-#: async_hyperliquid.info.InfoClient:1 bc71602b1d634ed68d3d0337109b71e3 of
+#: 7d7a45e893294352818190dc24c97e0f async_hyperliquid.info.InfoClient:1 of
 msgid "Asynchronous, credential-free client for Hyperliquid Info endpoints."
 msgstr ""
 
-#: a2fce67c5fde4a71865c6adeda6a3cf1
+#: 3487ffdf68484be1a161718630d4b4c9
 #: async_hyperliquid.info.InfoClient.twap_history:1 of
 msgid "Return every TWAP status change recorded for ``account_address``."
 msgstr ""
 
-#: 4d2b7a6349a94baf91174f4a6b02d8a3
-#: async_hyperliquid.info.InfoClient.twap_history:3 of
+#: async_hyperliquid.info.InfoClient.twap_history:3
+#: fa25c125a521413abf5f5dab0f4d0812 of
 msgid ""
 "The same entries as the ``userTwapHistory`` websocket snapshot, in no "
 "guaranteed order. ``time`` is in seconds; ``state.timestamp`` is the "
 "TWAP's start time in milliseconds and is shared by all of its entries."
 msgstr ""
 
-#: 6f7fd7cd87c240e28ae3dff9b20f3d5b async_hyperliquid.InfoClient.wire_hook:1 of
+#: async_hyperliquid.InfoClient.wire_hook:1 fc18e405a741410ba02f7ed462d62955 of
 msgid "Callback that receives every request and response on the transport."
 msgstr "接收该传输层上每个请求和响应的回调。"
 
-#: async_hyperliquid.InfoClient.wire_hook:3 e94a1286080c4989a6776263e0ec7c27 of
+#: 0f303cf844684543b67728ed6f0d1f4a async_hyperliquid.InfoClient.wire_hook:3 of
 msgid ""
 "Off (``None``) by default; see ``AsyncHyperliquid.wire_hook``. An "
 "``InfoClient`` obtained from ``AsyncHyperliquid.info`` shares that "
@@ -103,3 +102,4 @@ msgid ""
 msgstr ""
 "默认关闭（``None``）；参见 ``AsyncHyperliquid.wire_hook``。通过 "
 "``AsyncHyperliquid.info`` 得到的 ``InfoClient`` 与该客户端共享传输层，因此在这里设置会同时作用于两者。"
+

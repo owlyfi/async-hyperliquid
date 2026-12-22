@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-17 16:18+0800\n"
+"POT-Creation-Date: 2026-12-22 11:59+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,24 +18,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../howto/routing.rst:2 2fcd152ec1cb4a6db380940185a262ec
+#: ../../howto/routing.rst:2 8fcdc30faf1c46c99088b5068af9d0fc
 msgid "Route accounts and endpoints"
 msgstr "路由账户和端点"
 
-#: ../../howto/routing.rst:5 552da30e75b745979f8658aa195a326c
+#: ../../howto/routing.rst:5 7bd7aca4503046a1ab057b9d7b2645e6
 msgid "Account, signer, and execution target"
 msgstr "账户、签名者与执行目标"
 
-#: ../../howto/routing.rst:7 1e1a1c9ffdc04478b8f60439286163ba
+#: ../../howto/routing.rst:7 f30b5ea729a7410387b0af2324a2175a
 msgid ""
 "``account_address`` is the main account. ``signing_key`` may be the main "
 "key or an approved API-wallet key. The signing key's public address is "
 "not the portfolio address to use for ordinary Info queries."
 msgstr ""
-"``account_address`` 是 main account。``signing_key`` 可以是主密钥或已获批的 API wallet 密钥。"
-"签名密钥的公开地址不是常规 Info 查询应使用的投资组合地址。"
+"``account_address`` 是 main account。``signing_key`` 可以是主密钥或已获批的 API wallet"
+" 密钥。签名密钥的公开地址不是常规 Info 查询应使用的投资组合地址。"
 
-#: ../../howto/routing.rst:11 5b4b038a12c54025951cf1aebe301445
+#: ../../howto/routing.rst:11 4d3f4ab02c8542bd8a824dd89e14ec6e
 msgid ""
 "When ``vault_address`` is omitted, execution targets the main account. "
 "When it is supplied, ``client.exchange.execution_address`` is that vault "
@@ -44,81 +44,139 @@ msgid ""
 "Protocol-specific USD class and asset transfers include the configured "
 "subaccount field."
 msgstr ""
-"省略 ``vault_address`` 时，执行以 main account 为目标。提供该值时，"
-"``client.exchange.execution_address`` 即为对应的 vault 或 subaccount，"
-"且执行范围内的操作和持仓查询都以它为目标。根范围的管理操作仍作用于 main account。"
-"协议特定的 USD 类别和 asset 转账会包含已配置的 subaccount 字段。"
+"省略 ``vault_address`` 时，执行以 main account "
+"为目标。提供该值时，``client.exchange.execution_address`` 即为对应的 vault 或 "
+"subaccount，且执行范围内的操作和持仓查询都以它为目标。根范围的管理操作仍作用于 main account。协议特定的 USD 类别和 "
+"asset 转账会包含已配置的 subaccount 字段。"
 
-#: ../../howto/routing.rst:17 2bc187f1d75c4b89988b227c22862b0e
+#: ../../howto/routing.rst:17 20799a0659c74960bd8a49a29546255b
 msgid "Use ``InfoClient.user_role()`` to verify relationships before signing:"
 msgstr "签名前使用 ``InfoClient.user_role()`` 验证关系："
 
-#: ../../howto/routing.rst:19 9bc524719dfa4b4c953a6191584d16ae
+#: ../../howto/routing.rst:19 a3f17fdd69684a48b0118ee4e10e3dc4
 msgid "an API wallet reports the agent role and its owning user;"
 msgstr "API wallet 会报告 agent 角色及其所属用户；"
 
-#: ../../howto/routing.rst:20 2288056267114c1f910bde3483607fa6
+#: ../../howto/routing.rst:20 5842dd3c08264ab8b86142824b6d8392
 msgid "a subaccount reports the subaccount role and its master;"
 msgstr "subaccount 会报告 subaccount 角色及其主账户；"
 
-#: ../../howto/routing.rst:21 6350e914c1c24067a9d80825e5d59f7a
+#: ../../howto/routing.rst:21 4cfe32cc40a34f93b9c8b907317e1643
 msgid ""
 "portfolio queries use the main, subaccount, or vault address, not the API"
 " wallet address."
 msgstr "投资组合查询使用 main account、subaccount 或 vault 地址，而非 API wallet 地址。"
 
-#: ../../howto/routing.rst:24 b6b7f1ea57284ad99b46bcb786915780
+#: ../../howto/routing.rst:24 3309c9be3c2f4664bddd2663efb8b856
 msgid ""
 "Create a separate immutable client for each execution target. Do not "
 "mutate routing state between actions."
 msgstr "为每个执行目标创建单独的不可变客户端。不要在操作之间修改路由状态。"
 
-#: ../../howto/routing.rst:28 8ad3d6928d654b039d68b120c14654eb
+#: ../../howto/routing.rst:28 ee6a98381f24467c9889225e5adb9b35
 msgid "Network and URLs"
 msgstr "网络与 URL"
 
-#: ../../howto/routing.rst:30 9ab4c0cff44346269be460b2aae9f5ee
+#: ../../howto/routing.rst:30 071491d036744b14a8e2e74ba6f745b4
 msgid ""
 "``Network.MAINNET`` and ``Network.TESTNET`` choose both official defaults"
 " and the signing domain. Custom ``info_url`` and ``exchange_url`` values "
 "are exact, independent endpoints; they do not change the signing domain."
 msgstr ""
-"``Network.MAINNET`` 和 ``Network.TESTNET`` 同时选择官方默认值和签名域。"
-"自定义 ``info_url`` 与 ``exchange_url`` 的值是精确且独立的端点；它们不会改变签名域。"
+"``Network.MAINNET`` 和 ``Network.TESTNET`` 同时选择官方默认值和签名域。自定义 ``info_url`` "
+"与 ``exchange_url`` 的值是精确且独立的端点；它们不会改变签名域。"
 
-#: ../../howto/routing.rst:36 e5b8ca3f395644748f4dcc3e661f3944
+#: ../../howto/routing.rst:36 2addea257eb54648bf5a35e792b14400
 msgid ""
 "A custom Exchange endpoint is a trusted execution boundary. It sees "
 "replayable signed envelopes and can delay, censor, or fabricate a "
 "plausible acknowledgement. The private key stays local, but this does not"
 " make the provider harmless."
-msgstr ""
-"自定义 Exchange 端点是可信执行边界。它能看到可重放的签名封装，并可延迟、审查或伪造看似合理的确认。"
-"私钥留在本地，但这并不使提供方无害。"
+msgstr "自定义 Exchange 端点是可信执行边界。它能看到可重放的签名封装，并可延迟、审查或伪造看似合理的确认。私钥留在本地，但这并不使提供方无害。"
 
-#: ../../howto/routing.rst:43 621ce2f6e1ad4393adca5caf6a206c9b
+#: ../../howto/routing.rst:43 f65fb56baa6143d4a5e90e714a817c24
 msgid ""
 "A custom Info endpoint attached to ``AsyncHyperliquid`` is trusted order-"
 "construction input. Its metadata and prices determine asset IDs, "
 "precision, market-order limits, and close sizes used in signed actions."
 msgstr ""
-"附加到 ``AsyncHyperliquid`` 的自定义 Info 端点是受信任的订单构造输入。"
-"其元数据和价格决定签名操作所用的 asset ID、精度、市价订单限制和平仓数量。"
+"附加到 ``AsyncHyperliquid`` 的自定义 Info 端点是受信任的订单构造输入。其元数据和价格决定签名操作所用的 asset "
+"ID、精度、市价订单限制和平仓数量。"
 
-#: ../../howto/routing.rst:47 1ab1fc05dbad41cebeb718d9a95fd00b
+#: ../../howto/routing.rst:47 5d2a75610a8441e18f7017aa91cedb7f
 msgid ""
 "Reconcile signed outcomes through an independently trusted Info endpoint."
 " ``expires_after`` is available only on methods whose protocol supports "
 "it and does not add expiry to user-signed fund actions."
 msgstr ""
-"通过独立可信的 Info 端点核对签名结果。``expires_after`` 仅适用于其协议支持该字段的方法，"
-"不会为用户签名的资金操作添加到期时间。"
+"通过独立可信的 Info 端点核对签名结果。``expires_after`` "
+"仅适用于其协议支持该字段的方法，不会为用户签名的资金操作添加到期时间。"
 
-#: ../../howto/routing.rst:52 12c5cbc006b24bedbf1390621852a67c
+#: ../../howto/routing.rst:52 d92aa207340a443680e7bdb163b4b1cf
+msgid "Proxy or source address"
+msgstr "代理或源地址"
+
+#: ../../howto/routing.rst:54 3a995fce99d543a186ede4d7c7757227
+msgid ""
+"``AsyncHyperliquid`` and ``InfoClient`` accept an optional keyword "
+"``egress`` that decides how the session they create leaves the host:"
+msgstr "``AsyncHyperliquid`` 和 ``InfoClient`` 接受可选关键字参数 ``egress``，用于决定它们创建的 session 如何离开本机："
+
+#: ../../howto/routing.rst:62 b6bedfad396a49ac9d94d6ce43239cb8
+msgid ""
+"A value with a scheme is an ``http://`` or ``https://`` proxy URL. Every "
+"request of the session goes through that proxy; requests to HTTPS "
+"endpoints use a ``CONNECT`` tunnel. Percent-encode special characters in "
+"the user name and password. Characters outside Latin-1 are not supported "
+"there."
+msgstr "带有 scheme 的值是 ``http://`` 或 ``https://`` 代理 URL。该 session 的每个请求都经过该代理；发往 HTTPS 端点的请求使用 ``CONNECT`` 隧道。用户名和密码中的特殊字符需要进行百分号编码，且不支持 Latin-1 以外的字符。"
+
+#: ../../howto/routing.rst:66 277780ec9dac4593a7a937c0f78f417c
+msgid ""
+"Anything else is a local source IPv4 or IPv6 address without a scope ID. "
+"Every connection is bound to it, so only endpoints of the same address "
+"family are reachable. An address that is not assigned to the host fails "
+"each request while connecting."
+msgstr "其他值是本机的源 IPv4 或 IPv6 地址，不能带 scope ID。每个连接都会绑定到该地址，因此只能访问相同地址族的端点。如果该地址未分配给本机，每个请求都会在连接阶段失败。"
+
+#: ../../howto/routing.rst:70 6385282f2a984d15bdf5a0b1ac9e8dbd
+msgid ""
+"An invalid value raises ``ValueError`` in the constructor, without "
+"repeating the value, because a proxy URL may contain a password."
+msgstr "无效的值会在构造函数中抛出 ``ValueError``，且错误信息不会重复该值，因为代理 URL 可能包含密码。"
+
+#: ../../howto/routing.rst:72 7c0cf0cfb23f44dcaedd5382c9e8488c
+msgid ""
+"``session`` and ``egress`` cannot be combined. Configure the proxy or "
+"connector on your own session instead."
+msgstr "``session`` 与 ``egress`` 不能同时使用。请改为在你自己的 session 上配置代理或 connector。"
+
+#: ../../howto/routing.rst:75 6dcb6faddf5f4ddda432752c9e77ef7d
+msgid ""
+"Without ``egress`` the client connects directly. A session created by the"
+" client never uses proxy environment variables. DNS lookups use the "
+"system resolver and are not bound to the source address; behind a proxy, "
+"the proxy resolves the endpoint name."
+msgstr "不提供 ``egress`` 时，客户端直接连接。客户端创建的 session 从不使用代理环境变量。DNS 查询使用系统解析器，不会绑定到源地址；使用代理时，端点名称由代理解析。"
+
+#: ../../howto/routing.rst:79 132dddbcf94f4924b0f86c35bd9d1f16
+msgid ""
+"The SDK opens no websockets, so ``egress`` covers every request it sends."
+" A websocket that the application opens itself needs its own proxy or "
+"source address."
+msgstr "SDK 不会打开 websocket，因此 ``egress`` 覆盖它发送的每个请求。应用自行打开的 websocket 需要单独设置代理或源地址。"
+
+#: ../../howto/routing.rst:82 28b1637dd6744c168eb52dadee7ee8ba
+msgid ""
+":doc:`lifecycle-reconciliation` describes how proxy failures map to a "
+"``TransportPhase``."
+msgstr ":doc:`lifecycle-reconciliation` 说明了代理失败如何映射到 ``TransportPhase``。"
+
+#: ../../howto/routing.rst:86 454c65c215d847e4bd1b2c9fa584889d
 msgid "Sessions across origins"
 msgstr "跨源会话"
 
-#: ../../howto/routing.rst:54 2cb3dadc9eb44d279c0c6337b0873a2f
+#: ../../howto/routing.rst:88 9cd09a8dad1b44169da01e1e166d57da
 msgid ""
 "``client.info`` and ``client.exchange`` share the supplied ``aiohttp`` "
 "session. Do not attach session-wide authorization headers or cookies when"
@@ -127,6 +185,7 @@ msgid ""
 "authentication, health checks, and routing policy remain application "
 "responsibilities."
 msgstr ""
-"``client.info`` 和 ``client.exchange`` 共享提供的 ``aiohttp`` 会话。"
-"当 Info 与 Exchange URL 使用不同源时，不要附加会话范围的授权头或 cookie。"
-"请使用主机范围的中间件，或分别拥有的客户端和会话。端点回退、提供方认证、健康检查和路由策略仍由应用负责。"
+"``client.info`` 和 ``client.exchange`` 共享提供的 ``aiohttp`` 会话。当 Info 与 "
+"Exchange URL 使用不同源时，不要附加会话范围的授权头或 "
+"cookie。请使用主机范围的中间件，或分别拥有的客户端和会话。端点回退、提供方认证、健康检查和路由策略仍由应用负责。"
+
