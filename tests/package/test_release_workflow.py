@@ -121,6 +121,17 @@ def test_ci_runs_for_pull_requests_and_branch_pushes_only() -> None:
     assert "tags:" not in workflow
 
 
+def test_ci_runs_every_job_on_the_oldest_and_newest_python() -> None:
+    path = ROOT / ".github" / "workflows" / "ci.yml"
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for job in workflow["jobs"].values():
+        assert job["strategy"]["matrix"]["python-version"] == ["3.12", "3.14"]
+        setup = next(
+            step for step in job["steps"] if "setup-uv" in step.get("uses", "")
+        )
+        assert setup["with"]["python-version"] == "${{ matrix.python-version }}"
+
+
 def test_workflows_install_the_benchmark_group_before_type_checking_it() -> None:
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
     ci_test_job = ci.split("  test:", 1)[1].split("  package:", 1)[0]

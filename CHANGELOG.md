@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   proxy and a refused `CONNECT` tunnel; a failure after the proxy received the
   request is never `CONNECT`. `yarl`, already required by `aiohttp`, is now a
   declared dependency.
+- Support installing on Python 3.14 and test it in CI. `coincurve` has no 3.14
+  wheel on PyPI yet, so it is now required only on Python 3.13 and older. On
+  3.14 signatures are identical but signing falls back to slower pure Python
+  that blocks the event loop; applications that sign there should add a
+  `coincurve` build for 3.14 themselves.
 
 ### Unchanged
 

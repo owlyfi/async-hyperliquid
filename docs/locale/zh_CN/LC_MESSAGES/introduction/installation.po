@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: async-hyperliquid 1.0.0rc1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-17 16:18+0800\n"
+"POT-Creation-Date: 2026-12-23 11:16+0900\n"
 "PO-Revision-Date: 2026-08-17 00:00+0800\n"
 "Last-Translator: Yuki\n"
 "Language: zh_CN\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../introduction/installation.rst:2 46bbd88a3bc440b5ada599a4decf3392
+#: ../../introduction/installation.rst:2 f576847d969d473baf4ff0e3850acb34
 msgid "Installation"
 msgstr "安装"
 
-#: ../../introduction/installation.rst:4 735725f8c55a486e82e16e7361d7064b
+#: ../../introduction/installation.rst:4 7e9db900ea76435497eaf6ba191bad24
 msgid ""
 "async-hyperliquid requires Python |minimum-python| or newer. This value "
 "is derived from the package's ``Requires-Python`` constraint, |requires-"
@@ -31,23 +31,50 @@ msgstr ""
 "async-hyperliquid 需要 Python |minimum-python| 或更高版本。生成文档时，该值根据软件包的 "
 "``Requires-Python`` 约束 |requires-python| 推导得出。"
 
-#: ../../introduction/installation.rst:8 58596673795f4ae5bd5941766673bea3
+#: ../../introduction/installation.rst:8 fcfe9b85b8f045aba68cd1d8b68e57fe
 msgid "Install the latest release from PyPI:"
 msgstr "从 PyPI 安装最新版本："
 
-#: ../../introduction/installation.rst:14 730c84df36f043a79cb50ac9a37e9230
+#: ../../introduction/installation.rst:14 dd46f23f3d1e4206b7a6fb48612278b8
 msgid "With uv:"
 msgstr "使用 uv："
 
-#: ../../introduction/installation.rst:20 347d87b6fdce425fad2c1cdc2ab546c9
+#: ../../introduction/installation.rst:20 9bc7d957337846bb88a20afc3f5976b0
 msgid "Confirm that the intended interpreter sees the package:"
 msgstr "确认预期的解释器能够识别该软件包："
 
-#: ../../introduction/installation.rst:26 57d301a2d6a04e2e9621e4122f450392
+#: ../../introduction/installation.rst:26 54e1c84c7c8a4d34add9b724cccc585e
 msgid ""
 "No credentials are needed for Info requests. Signed Exchange actions "
 "require an Ethereum account signing key and its corresponding main "
 "account or approved API-wallet relationship."
 msgstr ""
-"Info 请求不需要凭据。已签名的 Exchange 操作需要 Ethereum 账户签名密钥及与之对应的 main "
-"account 或获批准的 API wallet 关系。"
+"Info 请求不需要凭据。已签名的 Exchange 操作需要 Ethereum 账户签名密钥及与之对应的 main account 或获批准的 "
+"API wallet 关系。"
+
+#: ../../introduction/installation.rst:31 d4eb4f003a814b4597ce46caf429d8e9
+msgid "Python 3.14"
+msgstr "Python 3.14"
+
+#: ../../introduction/installation.rst:33 ca48b9405d524e06b94114ab95f5816e
+msgid ""
+"``coincurve``, the fast secp256k1 backend, has no Python 3.14 wheel on "
+"PyPI yet, so it is not installed there. Signing still works and produces "
+"the same signatures, but it falls back to pure Python: a few milliseconds"
+" per action instead of a fraction of one, and it blocks the event loop "
+"meanwhile. Check which backend is in use:"
+msgstr ""
+"快速 secp256k1 后端 ``coincurve`` 在 PyPI 上尚无 Python 3.14 的 "
+"wheel，因此在该版本上不会安装。签名仍可正常工作且结果完全相同，但会回退到纯 Python "
+"实现：每次操作需要几毫秒，而不是不到一毫秒，并且期间会阻塞事件循环。检查当前使用的后端："
+
+#: ../../introduction/installation.rst:43 8378fab951b04a1f975bee68bc57ebc3
+msgid ""
+"``CoinCurveECCBackend`` is the fast one, ``NativeECCBackend`` the "
+"fallback. An application that signs on Python 3.14 should add a "
+"``coincurve`` build for 3.14 to its own dependencies; it is picked up "
+"automatically."
+msgstr ""
+"``CoinCurveECCBackend`` 是快速后端，``NativeECCBackend`` 是回退后端。在 Python 3.14 "
+"上进行签名的应用应自行将适用于 3.14 的 ``coincurve`` 构建加入依赖；安装后会自动启用。"
+

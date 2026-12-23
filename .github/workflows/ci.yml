@@ -10,8 +10,12 @@ permissions:
 
 jobs:
   test:
-    name: Test
+    name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
 
     steps:
       - name: Check out repository
@@ -24,6 +28,7 @@ jobs:
         with:
           enable-cache: true
           version: "0.11.32"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install locked dependencies
         run: uv sync --locked --dev --group benchmark --group docs
@@ -69,8 +74,12 @@ jobs:
         run: uv run pytest -q tests/unit tests/public_api tests/contracts tests/package
 
   package:
-    name: Build and inspect distributions
+    name: Build and inspect distributions (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
 
     steps:
       - name: Check out repository
@@ -83,6 +92,7 @@ jobs:
         with:
           enable-cache: true
           version: "0.11.32"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install locked dependencies
         run: uv sync --locked --dev
