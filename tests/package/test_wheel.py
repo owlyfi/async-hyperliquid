@@ -26,6 +26,14 @@ def test_project_declares_python_compatibility() -> None:
     assert "poetry" not in pyproject["tool"]
 
 
+def test_coincurve_is_required_only_where_pypi_has_wheels() -> None:
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    marker = "python_version < '3.14'"
+
+    assert f"coincurve>=21.0.0; {marker}" in pyproject["project"]["dependencies"]
+    assert f"coincurve==21.0.0; {marker}" in pyproject["dependency-groups"]["benchmark"]
+
+
 def test_project_uses_unambiguous_pep_639_license_metadata() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
 

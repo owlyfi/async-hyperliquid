@@ -249,10 +249,11 @@ to predict end-to-end order latency.
 The runner uses a committed public test key and a fixed testnet nonce. It does
 not read `.env.local`, use production credentials, or make network requests.
 CCXT receives an in-memory market description, so it does not fetch markets.
-The benchmark dependency group pins `coincurve==21.0.0`. Before constructing
-the CCXT probes, the runner directly exercises CCXT's CoinCurve secp256k1
-signer; an unavailable or unusable backend fails the run instead of silently
-benchmarking CCXT's cryptography fallback.
+The benchmark dependency group pins `coincurve==21.0.0` on Python 3.13 and
+older; it has no Python 3.14 wheel, so run the benchmark on the pinned Python
+3.12. Before constructing the CCXT probes, the runner directly exercises CCXT's
+CoinCurve secp256k1 signer; an unavailable or unusable backend fails the run
+instead of silently benchmarking CCXT's cryptography fallback.
 
 Before timing a provider, the runner requires its action hash, one-order
 signature, ten-order signature, and payload action/signature to match the
