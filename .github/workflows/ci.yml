@@ -33,7 +33,10 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked --dev --group benchmark --group docs
 
+      # autodoc copies standard-library docstrings that differ between Python
+      # versions, so the catalogs match only the version in .python-version.
       - name: Check translation catalogs match documentation sources
+        if: matrix.python-version == '3.12'
         run: |
           uv run --frozen --group docs sphinx-build -E -a -W --keep-going -b gettext docs docs/_build/gettext
           uv run --frozen --group docs sphinx-intl update -p docs/_build/gettext -l zh_CN -d docs/locale
