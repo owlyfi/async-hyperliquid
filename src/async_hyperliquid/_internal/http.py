@@ -1,5 +1,4 @@
 import asyncio
-from collections import Counter
 import inspect
 from ipaddress import IPv6Address, ip_address
 from json import JSONDecodeError
@@ -194,8 +193,8 @@ class _HttpTransport:
         self._owns_session = session is None
         self._state: _State = "new"
         self._wire_hook: WireHook | None = None
-        # Requests under way, by session, and the closing of replaced sessions.
-        self._under_way: Counter[ClientSession] = Counter()
+        # The session of each request under way, and the closing of replaced sessions.
+        self._under_way: list[ClientSession] = []
         self._closing: set[asyncio.Task[None]] = set()
 
     @property
@@ -240,7 +239,7 @@ class _HttpTransport:
 
         self._state = "closing"  # a 429 makes no new session any more
         if self._owns_session and self._session is not None:
-            for session in {self._session, *self._under_way}:
+            for session in (self._session, *self._under_way):
                 await session.close()
         if self._closing:
             await asyncio.gather(*self._closing, return_exceptions=True)
@@ -266,7 +265,7 @@ class _HttpTransport:
         if session is None or session.closed:
             raise RuntimeError("transport session is closed")
 
-        self._under_way[session] += 1
+        self._under_way.append(session)
         try:
             return await self._post(session, url, payload)
         except HttpError as error:
@@ -281,14 +280,12 @@ class _HttpTransport:
                 self._session = self._create_session()
             raise
         finally:
-            self._under_way[session] -= 1
-            if not self._under_way[session]:
-                del self._under_way[session]
-                if session is not self._session:
-                    # Not awaited: a TLS shutdown takes a round trip.
-                    closing = asyncio.create_task(session.close())
-                    self._closing.add(closing)
-                    closing.add_done_callback(self._closing.discard)
+            self._under_way.remove(session)
+            if session is not self._session and session not in self._under_way:
+                # Not awaited: a TLS shutdown takes a round trip.
+                closing = asyncio.create_task(session.close())
+                self._closing.add(closing)
+                closing.add_done_callback(self._closing.discard)
 
     async def _post(
         self, session: ClientSession, url: str, payload: JsonObject
