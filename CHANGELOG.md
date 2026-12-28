@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- After an HTTP 429 a client that was created with `egress` makes a new
+  session, so its next request opens a new connection instead of reusing the
+  one that was rate limited. Requests under way on the old session finish
+  first. A client without `egress`, or with a session of the caller, keeps
+  its connections as before. The client itself still repeats no request.
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

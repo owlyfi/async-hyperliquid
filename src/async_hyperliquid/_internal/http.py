@@ -1,3 +1,5 @@
+import asyncio
+from collections import Counter
 import inspect
 from ipaddress import IPv6Address, ip_address
 from json import JSONDecodeError
@@ -32,7 +34,7 @@ from ..types import (
 
 
 _DEFAULT_TIMEOUT = ClientTimeout(total=15, connect=3, sock_read=10)
-_State = Literal["new", "open", "closed"]
+_State = Literal["new", "open", "closing", "closed"]
 _logger = logging.getLogger(__name__)
 # Error bodies are attached only from what is already buffered, up to this size.
 _MAX_ERROR_BODY = 64 * 1024
@@ -192,6 +194,9 @@ class _HttpTransport:
         self._owns_session = session is None
         self._state: _State = "new"
         self._wire_hook: WireHook | None = None
+        # Requests under way, by session, and the closing of replaced sessions.
+        self._under_way: Counter[ClientSession] = Counter()
+        self._closing: set[asyncio.Task[None]] = set()
 
     @property
     def owns_session(self) -> bool:
@@ -218,7 +223,7 @@ class _HttpTransport:
         return isinstance(egress, URL) and bool(egress.user or egress.password)
 
     async def open(self) -> None:
-        if self._state == "closed":
+        if self._state in ("closing", "closed"):
             raise RuntimeError("transport is closed")
         if self._state == "open":
             return
@@ -233,9 +238,12 @@ class _HttpTransport:
         if self._state == "closed":
             return
 
-        session = self._session
-        if self._owns_session and session is not None:
-            await session.close()
+        self._state = "closing"  # a 429 makes no new session any more
+        if self._owns_session and self._session is not None:
+            for session in {self._session, *self._under_way}:
+                await session.close()
+        if self._closing:
+            await asyncio.gather(*self._closing, return_exceptions=True)
         self._state = "closed"
 
     async def __aenter__(self) -> Self:
@@ -258,6 +266,33 @@ class _HttpTransport:
         if session is None or session.closed:
             raise RuntimeError("transport session is closed")
 
+        self._under_way[session] += 1
+        try:
+            return await self._post(session, url, payload)
+        except HttpError as error:
+            # The connection goes back to the pool with the response, so the next
+            # request would take the way that was just rate limited.
+            if (
+                error.status == 429
+                and self._egress is not None
+                and session is self._session
+                and self._state == "open"
+            ):
+                self._session = self._create_session()
+            raise
+        finally:
+            self._under_way[session] -= 1
+            if not self._under_way[session]:
+                del self._under_way[session]
+                if session is not self._session:
+                    # Not awaited: a TLS shutdown takes a round trip.
+                    closing = asyncio.create_task(session.close())
+                    self._closing.add(closing)
+                    closing.add_done_callback(self._closing.discard)
+
+    async def _post(
+        self, session: ClientSession, url: str, payload: JsonObject
+    ) -> JsonValue:
         hook = self._wire_hook
         if hook is not None:
             serialized: str | bytes = session.json_serialize(payload)

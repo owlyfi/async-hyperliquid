@@ -278,3 +278,163 @@ async def test_owned_session_reuses_a_connection_for_sequential_requests() -> No
             await transport.post_json(url, {})
 
     assert len(connections) == 1
+
+
+@asynccontextmanager
+async def counting(
+    answer: Callable[[int], Awaitable[int]],
+) -> AsyncIterator[tuple[str, list[int]]]:
+    """A server that answers request ``n`` (from 1) with status ``answer(n)``, its URL,
+    and the client port of each request."""
+    ports: list[int] = []
+
+    async def handler(request: web.Request) -> web.Response:
+        assert request.transport is not None
+        ports.append(request.transport.get_extra_info("peername")[1])
+        n = len(ports)
+        return web.json_response({"request": n}, status=await answer(n))
+
+    async with serve(handler) as server:
+        yield str(server.make_url("/info")), ports
+
+
+async def limited(transport: _HttpTransport, url: str) -> None:
+    with pytest.raises(HttpError) as caught:
+        await transport.post_json(url, {})
+    assert caught.value.status == 429
+
+
+async def test_a_429_makes_the_next_request_open_a_connection() -> None:
+    async def answer(n: int) -> int:
+        return 429 if n in (2, 3) else 200
+
+    async with counting(answer) as (url, ports):
+        async with _HttpTransport(egress="127.0.0.1") as transport:
+            await transport.post_json(url, {})
+            await limited(transport, url)
+            await limited(transport, url)
+            await transport.post_json(url, {})
+            await transport.post_json(url, {})
+
+    first, second, third, fourth, fifth = ports
+    assert first == second
+    assert len({second, third, fourth}) == 3
+    assert fourth == fifth
+
+
+@pytest.mark.parametrize("status", [400, 500])
+async def test_another_failure_keeps_the_connection(status: int) -> None:
+    async def answer(n: int) -> int:
+        return status if n == 1 else 200
+
+    async with counting(answer) as (url, ports):
+        async with _HttpTransport(egress="127.0.0.1") as transport:
+            with pytest.raises(HttpError):
+                await transport.post_json(url, {})
+            await transport.post_json(url, {})
+
+    assert len(set(ports)) == 1
+
+
+async def test_without_an_egress_a_429_keeps_the_connection() -> None:
+    async def answer(n: int) -> int:
+        return 429 if n == 1 else 200
+
+    async with counting(answer) as (url, ports):
+        async with _HttpTransport() as transport:
+            await limited(transport, url)
+            await transport.post_json(url, {})
+
+    assert len(set(ports)) == 1
+
+
+async def test_a_429_lets_the_requests_under_way_finish() -> None:
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def answer(n: int) -> int:
+        if n == 1:
+            started.set()
+            await release.wait()
+        return 429 if n == 2 else 200
+
+    async with counting(answer) as (url, ports):
+        async with _HttpTransport(egress="127.0.0.1") as transport:
+            old = transport._session
+            slow = asyncio.create_task(transport.post_json(url, {}))
+            await started.wait()
+            await limited(transport, url)
+            assert old is not None and not old.closed
+            assert await transport.post_json(url, {}) == {"request": 3}
+
+            release.set()
+            assert await slow == {"request": 1}
+            await asyncio.gather(*transport._closing)
+            assert old.closed
+            assert not transport._under_way
+
+    assert len(set(ports)) == 3
+
+
+async def test_two_429s_at_once_replace_the_session_once() -> None:
+    both = asyncio.Barrier(2)
+
+    async def answer(n: int) -> int:
+        if n > 2:
+            return 200
+        await both.wait()
+        return 429
+
+    async with counting(answer) as (url, ports):
+        async with _HttpTransport(egress="127.0.0.1") as transport:
+            made: list[ClientSession] = []
+            create = transport._create_session
+
+            def creating() -> ClientSession:
+                made.append(create())
+                return made[-1]
+
+            transport._create_session = creating  # ty: ignore[invalid-assignment]
+            await asyncio.gather(limited(transport, url), limited(transport, url))
+            await transport.post_json(url, {})
+            assert len(made) == 1
+
+    assert ports[2] not in ports[:2]
+    assert made[0].closed
+
+
+async def test_close_ends_the_sessions_that_a_429_replaced() -> None:
+    started, never = asyncio.Event(), asyncio.Event()
+
+    async def answer(n: int) -> int:
+        if n == 1:
+            started.set()
+            await never.wait()
+        return 429
+
+    async with counting(answer) as (url, _):
+        transport = _HttpTransport(egress="127.0.0.1")
+        await transport.open()
+        old = transport._session
+        slow = asyncio.create_task(transport.post_json(url, {}))
+        await started.wait()
+        await limited(transport, url)
+        await transport.close()
+        with pytest.raises(HttpError):
+            await slow
+        assert old is not None and old.closed
+        assert transport._session is not None and transport._session.closed
+        never.set()
+
+
+async def test_close_right_after_a_429_leaves_no_session_open() -> None:
+    async def answer(n: int) -> int:
+        return 429
+
+    async with counting(answer) as (url, _):
+        transport = _HttpTransport(egress="127.0.0.1")
+        await transport.open()
+        session = transport._session
+        await limited(transport, url)
+        assert transport._session is not session
+        await transport.close()
+        assert transport._session is not None and transport._session.closed
