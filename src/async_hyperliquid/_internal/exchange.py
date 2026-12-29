@@ -60,46 +60,36 @@ def _is_order_status(value: JsonValue) -> bool:
         return True
     if not isinstance(value, dict):
         return False
-    discriminators = tuple(
-        key for key in ("error", "resting", "filled") if key in value
-    )
-    if len(discriminators) != 1:
+    has_error = "error" in value
+    has_resting = "resting" in value
+    has_filled = "filled" in value
+    if has_error + has_resting + has_filled != 1:
         return False
-    if discriminators[0] == "error":
-        return _is_error_status(value)
-    if discriminators[0] == "resting":
+    if has_error:
+        return isinstance(value["error"], str)
+    if has_resting:
         resting = value["resting"]
-        return (
-            isinstance(resting, dict)
-            and "oid" in resting
-            and type(resting["oid"]) is int
-        )
-    if discriminators[0] == "filled":
-        filled = value["filled"]
-        return (
-            isinstance(filled, dict)
-            and all(key in filled for key in ("avgPx", "oid", "totalSz"))
-            and isinstance(filled["avgPx"], str)
-            and type(filled["oid"]) is int
-            and isinstance(filled["totalSz"], str)
-        )
-    return False
+        return isinstance(resting, dict) and type(resting.get("oid")) is int
+    filled = value["filled"]
+    return (
+        isinstance(filled, dict)
+        and isinstance(filled.get("avgPx"), str)
+        and type(filled.get("oid")) is int
+        and isinstance(filled.get("totalSz"), str)
+    )
 
 
 def _is_twap_order_status(value: JsonValue) -> bool:
     if not isinstance(value, dict):
         return False
-    discriminators = tuple(key for key in ("error", "running") if key in value)
-    if len(discriminators) != 1:
+    has_error = "error" in value
+    has_running = "running" in value
+    if has_error == has_running:
         return False
-    if discriminators[0] == "error":
-        return _is_error_status(value)
+    if has_error:
+        return isinstance(value["error"], str)
     running = value["running"]
-    return (
-        isinstance(running, dict)
-        and "twapId" in running
-        and type(running["twapId"]) is int
-    )
+    return isinstance(running, dict) and type(running.get("twapId")) is int
 
 
 def expect_action_response(

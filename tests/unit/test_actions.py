@@ -226,8 +226,98 @@ async def test_malformed_success_acknowledgement_is_indeterminate(
 
 
 @pytest.mark.parametrize(
+    "status",
+    [
+        None,
+        123,
+        [],
+        "unknown",
+        {},
+        {"other": 1},
+        {"error": 1},
+        {"error": "bad", "resting": {"oid": 1}},
+        {"resting": {"oid": 1}, "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"}},
+        {"error": "bad", "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"}},
+        {
+            "error": "bad",
+            "resting": {"oid": 1},
+            "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"},
+        },
+        {"resting": "invalid"},
+        {"resting": {}},
+        {"resting": {"oid": True}},
+        {"resting": {"oid": False}},
+        {"filled": "invalid"},
+        {"filled": {"oid": 1, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": 1}},
+        {"filled": {"avgPx": "1", "oid": True, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": False, "totalSz": "1"}},
+        {"filled": {"avgPx": 1, "oid": 1, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": 1, "totalSz": 1}},
+    ],
+)
+async def test_malformed_order_status_acknowledgement_is_indeterminate(
+    monkeypatch: pytest.MonkeyPatch, status: JsonValue
+) -> None:
+    transport = OutcomeTransport(
+        {"status": "ok", "response": {"type": "order", "data": {"statuses": [status]}}}
+    )
+    client = build_exchange(transport)
+    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
+
+    with pytest.raises(IndeterminateActionError):
+        await client._submit_orders((ORDER,))
+
+    assert transport.calls == 1
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        None,
+        123,
+        [],
+        "unknown",
+        "waitingForFill",
+        {},
+        {"other": 1},
+        {"error": 1},
+        {"error": "bad", "running": {"twapId": 1}},
+        {"running": "invalid"},
+        {"running": {}},
+        {"running": {"twapId": True}},
+        {"running": {"twapId": False}},
+    ],
+)
+async def test_malformed_twap_order_status_acknowledgement_is_indeterminate(
+    monkeypatch: pytest.MonkeyPatch, status: JsonValue
+) -> None:
+    transport = OutcomeTransport(
+        {"status": "ok", "response": {"type": "twapOrder", "data": {"status": status}}}
+    )
+    client = build_exchange(transport)
+    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
+
+    with pytest.raises(IndeterminateActionError):
+        await client._submit_twap(TWAP)
+
+    assert transport.calls == 1
+
+
+@pytest.mark.parametrize(
     ("action_kind", "outcome"),
     [
+        (
+            "order",
+            {
+                "status": "ok",
+                "response": {
+                    "type": "order",
+                    "data": {"statuses": [{"error": "rejected", "serverMeta": "v2"}]},
+                },
+            },
+        ),
         (
             "order",
             {
@@ -273,6 +363,16 @@ async def test_malformed_success_acknowledgement_is_indeterminate(
                 "response": {
                     "type": "cancel",
                     "data": {"statuses": [{"error": "not found", "code": 404}]},
+                },
+            },
+        ),
+        (
+            "twapOrder",
+            {
+                "status": "ok",
+                "response": {
+                    "type": "twapOrder",
+                    "data": {"status": {"error": "rejected", "serverMeta": "v2"}},
                 },
             },
         ),
