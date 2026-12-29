@@ -7,7 +7,12 @@ import pytest
 
 import async_hyperliquid.exchange as exchange_module
 from async_hyperliquid._internal.http import _HttpTransport
-from async_hyperliquid.errors import HttpError, IndeterminateActionError, ProtocolError
+from async_hyperliquid.errors import (
+    HttpError,
+    IndeterminateActionError,
+    ProtocolError,
+    TransportPhase,
+)
 from async_hyperliquid.exchange import ExchangeClient
 from async_hyperliquid.types import JsonObject, JsonValue, Network
 from async_hyperliquid.types.exchange import (
@@ -226,8 +231,119 @@ async def test_malformed_success_acknowledgement_is_indeterminate(
 
 
 @pytest.mark.parametrize(
+    "status",
+    [
+        None,
+        123,
+        [],
+        "unknown",
+        {},
+        {"other": 1},
+        {"error": 1},
+        {"error": "bad", "resting": {"oid": 1}},
+        {"resting": {"oid": 1}, "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"}},
+        {"error": "bad", "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"}},
+        {
+            "error": "bad",
+            "resting": {"oid": 1},
+            "filled": {"avgPx": "1", "oid": 1, "totalSz": "1"},
+        },
+        {"resting": "invalid"},
+        {"resting": {}},
+        {"resting": {"oid": False}},
+        {"resting": {"oid": 1.0}},
+        {"filled": "invalid"},
+        {"filled": {"oid": 1, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": 1}},
+        {"filled": {"avgPx": "1", "oid": True, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": False, "totalSz": "1"}},
+        {"filled": {"avgPx": "1", "oid": 1, "totalSz": 1}},
+    ],
+)
+async def test_malformed_order_status_acknowledgement_is_indeterminate(
+    status: JsonValue,
+) -> None:
+    transport = OutcomeTransport(
+        {"status": "ok", "response": {"type": "order", "data": {"statuses": [status]}}}
+    )
+    client = build_exchange(transport)
+
+    with pytest.raises(IndeterminateActionError) as caught:
+        await client._submit_orders((ORDER,))
+
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
+    assert transport.calls == 1
+
+
+async def test_order_acknowledgement_rejects_trailing_malformed_status() -> None:
+    transport = OutcomeTransport(
+        {
+            "status": "ok",
+            "response": {
+                "type": "order",
+                "data": {"statuses": [{"resting": {"oid": 1}}, {"resting": {}}]},
+            },
+        }
+    )
+    client = build_exchange(transport)
+
+    with pytest.raises(IndeterminateActionError) as caught:
+        await client._submit_orders((ORDER,))
+
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
+    assert transport.calls == 1
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        None,
+        123,
+        [],
+        "unknown",
+        "waitingForFill",
+        {},
+        {"other": 1},
+        {"error": 1},
+        {"error": "bad", "running": {"twapId": 1}},
+        {"running": "invalid"},
+        {"running": {}},
+        {"running": {"twapId": True}},
+        {"running": {"twapId": False}},
+    ],
+)
+async def test_malformed_twap_order_status_acknowledgement_is_indeterminate(
+    status: JsonValue,
+) -> None:
+    transport = OutcomeTransport(
+        {"status": "ok", "response": {"type": "twapOrder", "data": {"status": status}}}
+    )
+    client = build_exchange(transport)
+
+    with pytest.raises(IndeterminateActionError) as caught:
+        await client._submit_twap(TWAP)
+
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
+    assert transport.calls == 1
+
+
+@pytest.mark.parametrize(
     ("action_kind", "outcome"),
     [
+        (
+            "order",
+            {
+                "status": "ok",
+                "response": {
+                    "type": "order",
+                    "data": {"statuses": [{"error": "rejected", "serverMeta": "v2"}]},
+                },
+            },
+        ),
         (
             "order",
             {
@@ -273,6 +389,16 @@ async def test_malformed_success_acknowledgement_is_indeterminate(
                 "response": {
                     "type": "cancel",
                     "data": {"statuses": [{"error": "not found", "code": 404}]},
+                },
+            },
+        ),
+        (
+            "twapOrder",
+            {
+                "status": "ok",
+                "response": {
+                    "type": "twapOrder",
+                    "data": {"status": {"error": "rejected", "serverMeta": "v2"}},
                 },
             },
         ),
