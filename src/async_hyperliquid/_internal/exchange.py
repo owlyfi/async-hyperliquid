@@ -50,9 +50,7 @@ def positive_wire_amount(amount: float) -> str:
 
 
 def _is_error_status(value: JsonValue) -> bool:
-    return (
-        isinstance(value, dict) and "error" in value and isinstance(value["error"], str)
-    )
+    return isinstance(value, dict) and isinstance(value.get("error"), str)
 
 
 def _is_order_status(value: JsonValue) -> bool:

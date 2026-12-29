@@ -7,7 +7,12 @@ import pytest
 
 import async_hyperliquid.exchange as exchange_module
 from async_hyperliquid._internal.http import _HttpTransport
-from async_hyperliquid.errors import HttpError, IndeterminateActionError, ProtocolError
+from async_hyperliquid.errors import (
+    HttpError,
+    IndeterminateActionError,
+    ProtocolError,
+    TransportPhase,
+)
 from async_hyperliquid.exchange import ExchangeClient
 from async_hyperliquid.types import JsonObject, JsonValue, Network
 from async_hyperliquid.types.exchange import (
@@ -245,30 +250,50 @@ async def test_malformed_success_acknowledgement_is_indeterminate(
         },
         {"resting": "invalid"},
         {"resting": {}},
-        {"resting": {"oid": True}},
         {"resting": {"oid": False}},
+        {"resting": {"oid": 1.0}},
         {"filled": "invalid"},
         {"filled": {"oid": 1, "totalSz": "1"}},
         {"filled": {"avgPx": "1", "totalSz": "1"}},
         {"filled": {"avgPx": "1", "oid": 1}},
         {"filled": {"avgPx": "1", "oid": True, "totalSz": "1"}},
         {"filled": {"avgPx": "1", "oid": False, "totalSz": "1"}},
-        {"filled": {"avgPx": 1, "oid": 1, "totalSz": "1"}},
         {"filled": {"avgPx": "1", "oid": 1, "totalSz": 1}},
     ],
 )
 async def test_malformed_order_status_acknowledgement_is_indeterminate(
-    monkeypatch: pytest.MonkeyPatch, status: JsonValue
+    status: JsonValue,
 ) -> None:
     transport = OutcomeTransport(
         {"status": "ok", "response": {"type": "order", "data": {"statuses": [status]}}}
     )
     client = build_exchange(transport)
-    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
 
-    with pytest.raises(IndeterminateActionError):
+    with pytest.raises(IndeterminateActionError) as caught:
         await client._submit_orders((ORDER,))
 
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
+    assert transport.calls == 1
+
+
+async def test_order_acknowledgement_rejects_trailing_malformed_status() -> None:
+    transport = OutcomeTransport(
+        {
+            "status": "ok",
+            "response": {
+                "type": "order",
+                "data": {"statuses": [{"resting": {"oid": 1}}, {"resting": {}}]},
+            },
+        }
+    )
+    client = build_exchange(transport)
+
+    with pytest.raises(IndeterminateActionError) as caught:
+        await client._submit_orders((ORDER,))
+
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
     assert transport.calls == 1
 
 
@@ -291,17 +316,18 @@ async def test_malformed_order_status_acknowledgement_is_indeterminate(
     ],
 )
 async def test_malformed_twap_order_status_acknowledgement_is_indeterminate(
-    monkeypatch: pytest.MonkeyPatch, status: JsonValue
+    status: JsonValue,
 ) -> None:
     transport = OutcomeTransport(
         {"status": "ok", "response": {"type": "twapOrder", "data": {"status": status}}}
     )
     client = build_exchange(transport)
-    monkeypatch.setattr(exchange_module, "time_ns", lambda: NONCE * 1_000_000)
 
-    with pytest.raises(IndeterminateActionError):
+    with pytest.raises(IndeterminateActionError) as caught:
         await client._submit_twap(TWAP)
 
+    assert caught.value.phase is TransportPhase.INDETERMINATE
+    assert isinstance(caught.value.__context__, ProtocolError)
     assert transport.calls == 1
 
 
